@@ -1706,6 +1706,8 @@
         const state = {
           screen: savedPrefs.signedOut ? 'auth' : 'home', // auth | home | create | files | tools | share | settings | success
           prevScreen: 'home',
+          cloudUser: null,
+          cloudSyncing: false,
           user: savedPrefs.user || {
             name: 'Rupesh Kumar',
             email: 'rupesh@gmail.com',
@@ -1731,7 +1733,7 @@
           lastCreatedId: null,
           shareDocId: null,
           drawerOpen: false,
-          modal: null, // { type: 'viewer'|'merge'|'split'|'scan'|'compress'|'edit'|'rotate'|'delete'|'lock'|'account'|'language'|'privacy'|'about'|'pro'|'rename'|'confirmDelete'|'unlock'|'emailAuth', ... }
+          modal: null,
           viewerDocId: null,
           viewerPage: 0,
           viewerTab: 'visual', // visual | native
@@ -1867,6 +1869,9 @@
 
           state.docs.unshift(doc);
           await DB.put(doc);
+          if (state.cloudUser && window.FirebaseBridge) {
+            window.FirebaseBridge.savePdfToCloud(doc).catch(() => {});
+          }
           state.lastCreatedId = doc.id;
           return doc;
         }
@@ -1895,7 +1900,92 @@
           const idx = state.docs.findIndex((d) => d.id === doc.id);
           if (idx >= 0) state.docs[idx] = updated;
           await DB.put(updated);
+          if (state.cloudUser && window.FirebaseBridge) {
+            window.FirebaseBridge.savePdfToCloud(updated).catch(() => {});
+          }
           return updated;
+        }
+
+        async function mergeCloudDocs(cloudList) {
+          const localMap = new Map(state.docs.map((d) => [d.id, d]));
+          const merged = [];
+          for (const cd of cloudList) {
+            const local = localMap.get(cd.id);
+            let pages = Array.isArray(cd.pages) && cd.pages.length ? cd.pages : local?.pages || [{ type: 'text', title: cd.name, text: '', header: '', watermark: '', rotation: 0 }];
+            if (local?.pages) {
+              pages = pages.map((cp, i) => (cp.type === 'image' && local.pages[i]?.dataUrl ? { ...cp, dataUrl: local.pages[i].dataUrl } : cp));
+            }
+            let bytes = local?.bytes;
+            if (!bytes) {
+              bytes = await PDFEngine.buildPDF({
+                title: String(cd.name || 'Document').replace(/\.pdf$/i, ''),
+                pages,
+                pageSize: cd.pageSize || 'A4',
+                orientation: cd.orientation || 'portrait',
+                font: cd.font || 'Helvetica',
+                fontSize: cd.fontSize || 12,
+                lockedHint: !!cd.lockPin,
+              });
+            }
+            const item = {
+              ...cd,
+              lockPin: cd.lockPin || null,
+              pages,
+              bytes,
+            };
+            await DB.put(item);
+            merged.push(item);
+          }
+          // Preserve any purely local docs not yet in cloud and upload them
+          const cloudIds = new Set(cloudList.map((c) => c.id));
+          for (const ld of state.docs) {
+            if (!cloudIds.has(ld.id)) {
+              merged.push(ld);
+              if (state.cloudUser && window.FirebaseBridge) {
+                window.FirebaseBridge.savePdfToCloud(ld).catch(() => {});
+              }
+            }
+          }
+          state.docs = merged.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          if (!state.shareDocId && state.docs[0]) state.shareDocId = state.docs[0].id;
+          render();
+        }
+
+        function attachFirebaseBridge(bridge) {
+          bridge.subscribeAuth(async (u, profile) => {
+            state.cloudUser = u;
+            if (u) {
+              state.user = {
+                name: (profile && profile.displayName) || u.name,
+                email: (profile && profile.email) || u.email,
+              };
+              if (profile) {
+                if (profile.theme === 'dark' || profile.theme === 'light') {
+                  state.theme = profile.theme;
+                  applyTheme();
+                }
+                if (profile.language) state.language = profile.language;
+                if (typeof profile.notifications === 'boolean') state.notifications = profile.notifications;
+              }
+              if (state.screen === 'auth') state.screen = 'home';
+              savePrefs();
+              state.cloudSyncing = true;
+              render();
+              bridge.subscribePdfs(
+                (cloudDocs) => {
+                  state.cloudSyncing = false;
+                  mergeCloudDocs(cloudDocs);
+                },
+                (err) => {
+                  state.cloudSyncing = false;
+                  showToast('Cloud sync error: ' + err.message);
+                }
+              );
+            } else {
+              state.cloudSyncing = false;
+              render();
+            }
+          });
         }
 
         async function initData() {
@@ -1919,6 +2009,12 @@
           state.docs = stored.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           if (!state.shareDocId && state.docs[0]) state.shareDocId = state.docs[0].id;
           render();
+
+          if (window.FirebaseBridge) {
+            attachFirebaseBridge(window.FirebaseBridge);
+          } else {
+            window.onFirebaseBridgeReady = (bridge) => attachFirebaseBridge(bridge);
+          }
         }
 
         // ============================================================
@@ -1995,15 +2091,14 @@
                     <span style="flex:1; height:1px; background:var(--border);"></span>
                   </div>
 
-                  <button class="btn btn-outline btn-full" data-action="open-email-signin">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#2563EB"><path d="M4 5h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2zm8 7.5L4.8 7.5 4 8.9l8 5 8-5-.8-1.4L12 12.5z"/></svg>
-                    <span>Continue with Email</span>
+                  <button class="btn btn-outline btn-full" data-action="continue-local">
+                    <span>Continue in Local Mode</span>
                   </button>
                 </div>
 
                 <p style="margin:22px 0 0; font-size:0.75rem; color:var(--text-muted); line-height:1.5;">
-                  By continuing, you agree to our
-                  <button type="button" data-action="open-privacy" style="color:#2563EB; font-weight:600; text-decoration:underline;">Terms of Service &amp; Privacy Policy</button>.
+                  Sign in with Google to sync your PDFs across devices with Firebase.
+                  <button type="button" data-action="open-privacy" style="color:#2563EB; font-weight:600; text-decoration:underline;">Terms &amp; Privacy Policy</button>.
                 </p>
               </main>
 
@@ -2547,14 +2642,22 @@
         function renderSettingsScreen() {
           return `
             <div style="max-width:600px; margin:0 auto; display:flex; flex-direction:column; gap:18px;">
-              <div class="card" style="padding:18px; display:flex; align-items:center; gap:16px;">
+              <div class="card" style="padding:18px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
                 <div style="width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,#0f172a,#334155); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:800; flex-shrink:0;">
                   ${esc((state.user.name || 'R')[0].toUpperCase())}
                 </div>
                 <div style="min-width:0; flex:1;">
                   <div style="font-size:1.15rem; font-weight:800;">${esc(state.user.name)}</div>
                   <div style="font-size:0.875rem; color:#2563EB; word-break:break-all;">${esc(state.user.email)}</div>
+                  <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
+                    ${state.cloudUser ? 'Firebase Cloud Sync active' : 'Local storage only · Sign in with Google to sync'}
+                  </div>
                 </div>
+                ${
+                  !state.cloudUser
+                    ? `<button class="btn btn-outline" style="min-height:40px; padding:8px 14px; font-size:0.84rem;" data-action="google-signin">${Icons.googleG}<span>Connect Google</span></button>`
+                    : ''
+                }
               </div>
 
               <div class="settings-group">
@@ -3031,24 +3134,6 @@
               <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
               <button class="btn btn-primary" data-action="save-account">Save Profile</button>
             `;
-          } else if (m.type === 'emailAuth') {
-            title = 'Continue with Email';
-            body = `
-              <div style="display:flex; flex-direction:column; gap:12px;">
-                <div>
-                  <label class="field-label" for="auth-name">Your Name</label>
-                  <input id="auth-name" class="input" type="text" placeholder="Rupesh Kumar" value="${esc(state.user.name)}" />
-                </div>
-                <div>
-                  <label class="field-label" for="auth-email">Email Address</label>
-                  <input id="auth-email" class="input" type="email" placeholder="rupesh@gmail.com" value="${esc(state.user.email)}" />
-                </div>
-              </div>
-            `;
-            footer = `
-              <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
-              <button class="btn btn-primary" data-action="submit-email-auth">Continue</button>
-            `;
           } else if (m.type === 'language') {
             title = 'Select Language';
             body = `
@@ -3477,6 +3562,9 @@
             state.language = langBtn.dataset.setLang;
             state.modal = null;
             savePrefs();
+            if (state.cloudUser && window.FirebaseBridge) {
+              window.FirebaseBridge.updateUserProfile({ language: state.language }).catch(() => {});
+            }
             showToast(`Language set to ${state.language}`);
             render();
             return;
@@ -3558,6 +3646,9 @@
             state.user = { name, email };
             state.modal = null;
             savePrefs();
+            if (state.cloudUser && window.FirebaseBridge) {
+              window.FirebaseBridge.updateUserProfile({ displayName: name, email }).catch(() => {});
+            }
             showToast('Account details updated');
             render();
           } else if (action === 'open-language') {
@@ -3567,11 +3658,17 @@
             state.theme = state.theme === 'dark' ? 'light' : 'dark';
             applyTheme();
             savePrefs();
+            if (state.cloudUser && window.FirebaseBridge) {
+              window.FirebaseBridge.updateUserProfile({ theme: state.theme }).catch(() => {});
+            }
             showToast(`Theme switched to ${state.theme === 'dark' ? 'Dark' : 'Light'}`);
             render();
           } else if (action === 'toggle-notifications') {
             state.notifications = !state.notifications;
             savePrefs();
+            if (state.cloudUser && window.FirebaseBridge) {
+              window.FirebaseBridge.updateUserProfile({ notifications: state.notifications }).catch(() => {});
+            }
             showToast(`Notifications ${state.notifications ? 'enabled' : 'muted'}`);
             render();
           } else if (action === 'open-privacy') {
@@ -3581,29 +3678,40 @@
             state.modal = { type: 'about' };
             render();
           } else if (action === 'reset-library') {
+            if (state.cloudUser && window.FirebaseBridge) {
+              for (const d of state.docs) {
+                window.FirebaseBridge.deletePdfFromCloud(d.id).catch(() => {});
+              }
+            }
             await DB.clearAll();
             state.docs = [];
             state.modal = null;
             await initData();
             showToast('PDF library reset to sample files');
           } else if (action === 'logout') {
+            if (window.FirebaseBridge && state.cloudUser) {
+              await window.FirebaseBridge.signOutUser().catch(() => {});
+            }
+            state.cloudUser = null;
             state.screen = 'auth';
             savePrefs();
             render();
           } else if (action === 'google-signin') {
-            state.user = { name: 'Rupesh Kumar', email: 'rupesh@gmail.com' };
+            if (!window.FirebaseBridge) {
+              return showToast('Firebase is still initializing. Please try again.');
+            }
+            try {
+              const u = await window.FirebaseBridge.signInWithGoogle();
+              state.cloudUser = u;
+              state.user = { name: u.name, email: u.email };
+              navigate('home');
+              showToast(`Signed in as ${u.name}`);
+            } catch (err) {
+              showToast('Google Sign-In cancelled or failed.');
+            }
+          } else if (action === 'continue-local') {
             navigate('home');
-            showToast('Signed in as Rupesh Kumar');
-          } else if (action === 'open-email-signin') {
-            state.modal = { type: 'emailAuth' };
-            render();
-          } else if (action === 'submit-email-auth') {
-            const name = document.getElementById('auth-name')?.value.trim() || 'User';
-            const email = document.getElementById('auth-email')?.value.trim() || 'user@example.com';
-            state.user = { name, email };
-            state.modal = null;
-            navigate('home');
-            showToast(`Welcome, ${name}`);
+            showToast('Using local offline mode');
           } else if (action === 'generate-pdf') {
             const btn = document.getElementById('btn-generate-pdf');
             if (btn) btn.disabled = true;
@@ -3769,6 +3877,9 @@
             if (!doc) return;
             state.docs = state.docs.filter((d) => d.id !== doc.id);
             await DB.remove(doc.id);
+            if (state.cloudUser && window.FirebaseBridge) {
+              window.FirebaseBridge.deletePdfFromCloud(doc.id).catch(() => {});
+            }
             state.modal = null;
             showToast(`Deleted ${doc.name}`);
             render();
@@ -3778,6 +3889,9 @@
             if (!doc) return;
             state.docs = state.docs.filter((d) => d.id !== doc.id);
             await DB.remove(doc.id);
+            if (state.cloudUser && window.FirebaseBridge) {
+              window.FirebaseBridge.deletePdfFromCloud(doc.id).catch(() => {});
+            }
             state.modal = null;
             showToast(`Deleted ${doc.name}`);
             render();
@@ -3809,6 +3923,9 @@
             const newName = raw.replace(/\.pdf$/i, '') + '.pdf';
             doc.name = newName;
             await DB.put(doc);
+            if (state.cloudUser && window.FirebaseBridge) {
+              window.FirebaseBridge.renamePdfInCloud(doc.id, newName).catch(() => {});
+            }
             state.modal = null;
             showToast(`Renamed to ${newName}`);
             render();
@@ -3818,5 +3935,6 @@
         initData();
       })();
     </script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

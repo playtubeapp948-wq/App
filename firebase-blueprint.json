@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and PDF Maker preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["English", "Hinglish", "Hindi"]
+        },
+        "notifications": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "theme",
+        "language",
+        "notifications",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PdfDocument": {
+      "title": "PdfDocument",
+      "description": "Synced PDF metadata and structured pages belonging to a user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "sizeBytes": {
+          "type": "number"
+        },
+        "displaySize": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "pageSize": {
+          "type": "string",
+          "enum": ["A4", "Letter"]
+        },
+        "orientation": {
+          "type": "string",
+          "enum": ["portrait", "landscape"]
+        },
+        "font": {
+          "type": "string",
+          "enum": ["Helvetica", "Times-Roman", "Courier"]
+        },
+        "fontSize": {
+          "type": "number"
+        },
+        "lockPin": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "pages": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "date",
+        "sizeBytes",
+        "displaySize",
+        "pageSize",
+        "orientation",
+        "font",
+        "fontSize",
+        "lockPin",
+        "pages",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile and app preferences."
+    },
+    "/users/{userId}/pdfs/{pdfId}": {
+      "schema": { "$ref": "#/entities/PdfDocument" },
+      "description": "PDF documents owned by the user."
+    }
+  }
+}

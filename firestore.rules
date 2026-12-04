@@ -1,0 +1,236 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation blueprint: UserProfile
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'theme',
+          'language',
+          'notifications',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'theme',
+          'language',
+          'notifications',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 100 &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 160 &&
+        data.theme is string &&
+        data.theme in ['light', 'dark'] &&
+        data.language is string &&
+        data.language in ['English', 'Hinglish', 'Hindi'] &&
+        data.notifications is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: Page map inside PdfDocument
+    function isValidPageEntry(page) {
+      return page is map &&
+        page.keys().hasAll(['type', 'title', 'text', 'header', 'watermark', 'rotation']) &&
+        page.keys().hasOnly(['type', 'title', 'text', 'header', 'watermark', 'rotation']) &&
+        page.type is string &&
+        page.type in ['text', 'image'] &&
+        page.title is string &&
+        page.title.size() <= 300 &&
+        page.text is string &&
+        page.text.size() <= 20000 &&
+        page.header is string &&
+        page.header.size() <= 200 &&
+        page.watermark is string &&
+        page.watermark.size() <= 100 &&
+        page.rotation is int &&
+        page.rotation in [0, 90, 180, 270];
+    }
+
+    // Validation blueprint: PdfDocument
+    function isValidPdfDocument(data, userId, pdfId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'name',
+          'date',
+          'sizeBytes',
+          'displaySize',
+          'pageSize',
+          'orientation',
+          'font',
+          'fontSize',
+          'lockPin',
+          'pages',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'name',
+          'date',
+          'sizeBytes',
+          'displaySize',
+          'pageSize',
+          'orientation',
+          'font',
+          'fontSize',
+          'lockPin',
+          'pages',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == pdfId &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 160 &&
+        data.date is string &&
+        data.date.size() >= 1 &&
+        data.date.size() <= 40 &&
+        data.sizeBytes is int &&
+        data.sizeBytes >= 0 &&
+        data.sizeBytes <= 52428800 &&
+        data.displaySize is string &&
+        data.displaySize.size() >= 1 &&
+        data.displaySize.size() <= 32 &&
+        data.pageSize is string &&
+        data.pageSize in ['A4', 'Letter'] &&
+        data.orientation is string &&
+        data.orientation in ['portrait', 'landscape'] &&
+        data.font is string &&
+        data.font in ['Helvetica', 'Times-Roman', 'Courier'] &&
+        data.fontSize is int &&
+        data.fontSize >= 8 &&
+        data.fontSize <= 36 &&
+        data.lockPin is string &&
+        data.lockPin.size() <= 64 &&
+        data.pages is list &&
+        data.pages.size() >= 1 &&
+        data.pages.size() <= 50 &&
+        isValidPageEntry(data.pages[0]) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['theme', 'language', 'notifications', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'theme', 'language', 'notifications', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      match /pdfs/{pdfId} {
+        allow get: if isValidId(userId) &&
+          isValidId(pdfId) &&
+          isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow list: if isOwner(userId) &&
+          existing().ownerId == request.auth.uid;
+
+        allow create: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(pdfId) &&
+          isOwner(userId) &&
+          isValidPdfDocument(incoming(), userId, pdfId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(pdfId) &&
+          isOwner(userId) &&
+          isValidPdfDocument(incoming(), userId, pdfId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['lockPin', 'date', 'sizeBytes', 'displaySize', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['pages', 'date', 'sizeBytes', 'displaySize', 'lockPin', 'updatedAt'])
+          );
+
+        allow delete: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(pdfId) &&
+          isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+      }
+    }
+  }
+}
