@@ -1448,18 +1448,35 @@
             return pages.length ? pages : [{ type: 'text', title, text: '', rotation: 0 }];
           },
 
+          async compressImageDataUrl(dataUrl, quality = 0.58, maxDim = 900) {
+            try {
+              const info = await this.dataUrlToJpegInfo(dataUrl, quality, maxDim);
+              return info.jpegUrl;
+            } catch {
+              return dataUrl;
+            }
+          },
+
           inspectExternalPdf(bytes, filename) {
             const decoder = new TextDecoder('latin1');
             const raw = decoder.decode(bytes);
             const pageMatches = raw.match(/\/Type\s*\/Page\b(?!s)/g);
             const countMatch = raw.match(/\/Count\s+(\d+)/);
             const pageCount = Math.max(1, pageMatches ? pageMatches.length : countMatch ? parseInt(countMatch[1], 10) : 1);
+            const textMatches = [];
+            const tjRegex = /\(([^()\\]{2,120})\)\s*Tj/g;
+            let match;
+            while ((match = tjRegex.exec(raw)) !== null && textMatches.length < 40) {
+              const cleaned = match[1].replace(/[^\x20-\x7E]/g, ' ').trim();
+              if (cleaned) textMatches.push(cleaned);
+            }
+            const extractedSnippet = textMatches.length ? '\n\nExtracted text preview:\n' + textMatches.join(' ') : '';
             const pages = [];
             for (let i = 0; i < pageCount; i++) {
               pages.push({
                 type: 'text',
                 title: `${filename} — Page ${i + 1}`,
-                text: `Imported PDF document (${filename}).\nPage ${i + 1} of ${pageCount}.\n\nUse the built-in PDF Viewer tab "Native PDF" to view the original embedded PDF rendering, or edit/annotate and save a regenerated copy.`,
+                text: `Imported PDF document (${filename}).\nPage ${i + 1} of ${pageCount}.${i === 0 ? extractedSnippet : ''}`,
                 rotation: 0,
               });
             }
@@ -1895,6 +1912,7 @@
             lockedHint: !!updated.lockPin,
           });
           updated.bytes = bytes;
+          updated.isExternal = false;
           updated.sizeBytes = bytes.length;
           updated.displaySize = formatBytes(bytes.length);
           const idx = state.docs.findIndex((d) => d.id === doc.id);
@@ -2868,7 +2886,7 @@
                         .map(
                           (s, idx) => `
                         <div class="photo-thumb">
-                          <img src="${s}" alt="Scan ${idx + 1}" />
+                          <img src="${s.dataUrl || s}" alt="Scan ${idx + 1}" />
                           <div class="photo-thumb-controls">
                             <span style="color:#fff; font-size:11px; font-weight:700; padding-left:4px;">P.${idx + 1}</span>
                             <button class="mini-ctrl" data-remove-scan="${idx}">✕</button>
@@ -2890,22 +2908,34 @@
             `;
           } else if (m.type === 'merge') {
             title = 'Merge PDF';
+            const orderedSelected = m.selectedIds.map((id) => getDocById(id)).filter(Boolean);
+            const unselected = state.docs.filter((d) => !m.selectedIds.includes(d.id));
             body = `
               <div style="display:flex; flex-direction:column; gap:12px;">
-                <p style="margin:0; font-size:0.875rem; color:var(--text-muted);">Select 2 or more PDFs to combine in order:</p>
-                <div style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow:auto;">
-                  ${state.docs
-                    .map((d) => {
-                      const checked = m.selectedIds.includes(d.id);
-                      const order = m.selectedIds.indexOf(d.id);
-                      return `
-                        <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid ${checked ? 'var(--brand)' : 'var(--border)'}; border-radius:12px; cursor:pointer; background:${checked ? 'var(--brand-tint)' : 'var(--surface)'};">
-                          <input type="checkbox" data-merge-toggle="${esc(d.id)}" ${checked ? 'checked' : ''} style="width:18px; height:18px; accent-color:var(--brand);" />
-                          <span style="flex:1; font-weight:600; font-size:0.9rem;">${esc(d.name)}</span>
-                          <span class="tabular" style="font-size:0.78rem; color:var(--text-muted);">${checked ? `#${order + 1}` : d.displaySize}</span>
-                        </label>
-                      `;
-                    })
+                <p style="margin:0; font-size:0.875rem; color:var(--text-muted);">Select 2 or more PDFs and arrange their order:</p>
+                <div style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow:auto;">
+                  ${orderedSelected
+                    .map(
+                      (d, order) => `
+                    <div style="display:flex; align-items:center; gap:8px; padding:10px 12px; border:1.5px solid var(--brand); border-radius:12px; background:var(--brand-tint);">
+                      <input type="checkbox" data-merge-toggle="${esc(d.id)}" checked style="width:18px; height:18px; accent-color:var(--brand);" />
+                      <span style="flex:1; font-weight:700; font-size:0.9rem; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">#${order + 1} · ${esc(d.name)}</span>
+                      <button type="button" class="btn btn-outline" style="min-height:32px; padding:2px 8px; font-size:12px;" data-merge-move="${order}:-1" ${order === 0 ? 'disabled' : ''}>↑</button>
+                      <button type="button" class="btn btn-outline" style="min-height:32px; padding:2px 8px; font-size:12px;" data-merge-move="${order}:1" ${order === orderedSelected.length - 1 ? 'disabled' : ''}>↓</button>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                  ${unselected
+                    .map(
+                      (d) => `
+                    <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; cursor:pointer; background:var(--surface);">
+                      <input type="checkbox" data-merge-toggle="${esc(d.id)}" style="width:18px; height:18px; accent-color:var(--brand);" />
+                      <span style="flex:1; font-weight:600; font-size:0.9rem;">${esc(d.name)}</span>
+                      <span class="tabular" style="font-size:0.78rem; color:var(--text-muted);">${esc(d.displaySize)}</span>
+                    </label>
+                  `
+                    )
                     .join('')}
                 </div>
                 <div>
@@ -2928,7 +2958,14 @@
                   <label class="field-label" for="tool-doc-select">Select PDF</label>
                   <select id="tool-doc-select" class="select">${docOptions(doc?.id)}</select>
                 </div>
-                <div class="tabular" style="font-size:0.85rem; color:var(--text-muted);">Total pages in file: <strong>${total}</strong></div>
+                <div class="tabular" style="font-size:0.85rem; color:var(--text-muted);">Tap pages to include or enter a range (Total: <strong>${total}</strong>):</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  ${Array.from({ length: total }, (_, idx) => {
+                    const pNum = idx + 1;
+                    const active = (m.selectedPages || []).includes(pNum);
+                    return `<button type="button" class="btn ${active ? 'btn-primary' : 'btn-outline'}" style="min-height:36px; padding:4px 12px; font-size:0.82rem;" data-split-page="${pNum}">Page ${pNum}</button>`;
+                  }).join('')}
+                </div>
                 <div>
                   <label class="field-label" for="split-range">Pages to Extract (e.g. 1 or 1-2)</label>
                   <input id="split-range" class="input" type="text" value="${esc(m.range)}" placeholder="1-${total}" />
@@ -2957,7 +2994,7 @@
                   <select id="compress-level" class="select">
                     <option value="0.78" ${m.quality == 0.78 ? 'selected' : ''}>Low Compression (Best Quality)</option>
                     <option value="0.58" ${m.quality == 0.58 ? 'selected' : ''}>Medium Compression (Balanced)</option>
-                    <option value="0.38" ${m.quality == 0.38 ? 'selected' : ''}>High Compression (Smallest Size)</option>
+                    <option value="0.35" ${m.quality == 0.35 ? 'selected' : ''}>High Compression (Smallest Size)</option>
                   </select>
                 </div>
                 <div style="font-size:0.84rem; color:var(--text-muted);">Original size: <strong class="tabular">${esc(doc?.displaySize || '—')}</strong></div>
@@ -2970,25 +3007,46 @@
           } else if (m.type === 'edit') {
             title = 'Edit PDF';
             const doc = getDocById(m.docId);
-            const firstPage = (doc && doc.pages && doc.pages[0]) || { title: '', text: '' };
+            const draftPages = m.draftPages || (doc && doc.pages ? doc.pages.map((p) => ({ ...p })) : [{ type: 'text', title: '', text: '' }]);
+            const pIdx = Math.min(m.pageIndex || 0, draftPages.length - 1);
+            const activePage = draftPages[pIdx] || { type: 'text', title: '', text: '' };
             body = `
               <div style="display:flex; flex-direction:column; gap:12px;">
                 <div>
                   <label class="field-label" for="tool-doc-select">Select PDF</label>
                   <select id="tool-doc-select" class="select">${docOptions(doc?.id)}</select>
                 </div>
-                <div>
-                  <label class="field-label" for="edit-header">Header Text (all pages)</label>
-                  <input id="edit-header" class="input" type="text" placeholder="e.g. Confidential Draft" value="${esc(m.header ?? (firstPage.header || ''))}" />
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <label class="field-label" for="edit-page-select" style="margin:0;">Editing Page:</label>
+                    <select id="edit-page-select" class="select" style="width:auto; padding:6px 10px; font-size:0.84rem;">
+                      ${draftPages.map((_, i) => `<option value="${i}" ${i === pIdx ? 'selected' : ''}>Page ${i + 1}</option>`).join('')}
+                    </select>
+                  </div>
+                  <button type="button" class="btn btn-outline" style="min-height:36px; padding:4px 12px; font-size:0.82rem;" data-action="edit-add-page">+ Add Page</button>
                 </div>
-                <div>
-                  <label class="field-label" for="edit-watermark">Watermark Stamp (optional)</label>
-                  <input id="edit-watermark" class="input" type="text" placeholder="e.g. APPROVED" value="${esc(m.watermark ?? (firstPage.watermark || ''))}" />
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label" for="edit-header">Header (all pages)</label>
+                    <input id="edit-header" class="input" type="text" placeholder="e.g. Confidential Draft" value="${esc(m.header ?? (activePage.header || ''))}" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edit-watermark">Watermark (all pages)</label>
+                    <input id="edit-watermark" class="input" type="text" placeholder="e.g. APPROVED" value="${esc(m.watermark ?? (activePage.watermark || ''))}" />
+                  </div>
                 </div>
-                <div>
-                  <label class="field-label" for="edit-page1-text">Page 1 Content</label>
-                  <textarea id="edit-page1-text" class="textarea" style="min-height:110px;">${esc(m.text ?? (firstPage.text || ''))}</textarea>
-                </div>
+                ${
+                  activePage.type === 'text'
+                    ? `<div>
+                        <label class="field-label" for="edit-page-title">Page ${pIdx + 1} Heading</label>
+                        <input id="edit-page-title" class="input" type="text" placeholder="Optional heading" value="${esc(activePage.title || '')}" />
+                      </div>
+                      <div>
+                        <label class="field-label" for="edit-page-text">Page ${pIdx + 1} Content</label>
+                        <textarea id="edit-page-text" class="textarea" style="min-height:110px;">${esc(activePage.text || '')}</textarea>
+                      </div>`
+                    : `<div style="padding:12px; border-radius:10px; background:var(--surface-2); font-size:0.85rem; color:var(--text-muted);">Page ${pIdx + 1} is an image page. Header &amp; watermark changes above will apply to it, or tap "+ Add Page" to append a text page.</div>`
+                }
               </div>
             `;
             footer = `
@@ -3052,7 +3110,7 @@
               <button class="btn btn-primary" data-action="run-delete-pages">Remove Checked Pages</button>
             `;
           } else if (m.type === 'lock') {
-            title = 'Lock PDF';
+            title = 'Lock / Unlock PDF';
             const doc = getDocById(m.docId);
             body = `
               <div style="display:flex; flex-direction:column; gap:14px;">
@@ -3060,6 +3118,11 @@
                   <label class="field-label" for="tool-doc-select">Select PDF</label>
                   <select id="tool-doc-select" class="select">${docOptions(doc?.id)}</select>
                 </div>
+                ${
+                  doc?.lockPin
+                    ? `<div style="padding:10px 12px; border-radius:10px; background:var(--brand-tint); font-size:0.85rem;">This PDF is currently locked. Enter a new PIN to update it, or remove the lock below.</div>`
+                    : ''
+                }
                 <div>
                   <label class="field-label" for="lock-pin">Set Password / PIN (min 4 characters)</label>
                   <input id="lock-pin" class="input" type="password" placeholder="Enter PIN or password" />
@@ -3068,6 +3131,7 @@
             `;
             footer = `
               <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+              ${doc?.lockPin ? `<button class="btn btn-outline-red" data-action="run-unlock-remove">Remove Lock</button>` : ''}
               <button class="btn btn-primary" data-action="run-lock">Lock PDF</button>
             `;
           } else if (m.type === 'unlock') {
@@ -3250,13 +3314,22 @@
             state.modal = { type: 'merge', selectedIds: ids, filename: 'Merged Document' };
           } else if (tool === 'split') {
             if (!firstDoc) return showToast('Create or import a PDF first.');
-            state.modal = { type: 'split', docId: firstDoc.id, range: '1', filename: firstDoc.name.replace(/\.pdf$/i, '') + ' (Split)' };
+            state.modal = { type: 'split', docId: firstDoc.id, range: '1', selectedPages: [1], filename: firstDoc.name.replace(/\.pdf$/i, '') + ' (Split)' };
           } else if (tool === 'compress') {
             if (!firstDoc) return showToast('Create or import a PDF first.');
             state.modal = { type: 'compress', docId: firstDoc.id, quality: 0.58 };
           } else if (tool === 'edit') {
             if (!firstDoc) return showToast('Create or import a PDF first.');
-            state.modal = { type: 'edit', docId: firstDoc.id };
+            const draftPages = (firstDoc.pages || []).map((p) => ({ ...p }));
+            const p0 = draftPages[0] || {};
+            state.modal = {
+              type: 'edit',
+              docId: firstDoc.id,
+              draftPages,
+              pageIndex: 0,
+              header: p0.header || '',
+              watermark: p0.watermark || '',
+            };
           } else if (tool === 'rotate') {
             if (!firstDoc) return showToast('Create or import a PDF first.');
             state.modal = { type: 'rotate', docId: firstDoc.id, angle: 90 };
@@ -3280,7 +3353,7 @@
           }
           state.viewerDocId = doc.id;
           state.viewerPage = 0;
-          state.viewerTab = 'visual';
+          state.viewerTab = doc.isExternal ? 'native' : 'visual';
           state.modal = { type: 'viewer', docId: doc.id };
           render();
         }
@@ -3340,6 +3413,8 @@
                 pages,
                 customBytes: bytes,
               });
+              saved.isExternal = true;
+              await DB.put(saved);
               showToast(`Imported ${saved.name}`);
               render();
             };
@@ -3357,7 +3432,7 @@
                   r.readAsDataURL(f);
                 });
                 const processed = filter === 'color' ? rawUrl : await PDFEngine.applyScannerFilter(rawUrl, filter);
-                state.modal.scans.push(processed);
+                state.modal.scans.push({ rawUrl, dataUrl: processed });
               }
               render();
             };
@@ -3365,8 +3440,21 @@
 
           const scanFilter = document.getElementById('scan-filter');
           if (scanFilter) {
-            scanFilter.onchange = (e) => {
-              if (state.modal) state.modal.filter = e.target.value;
+            scanFilter.onchange = async (e) => {
+              if (!state.modal) return;
+              const nextFilter = e.target.value;
+              state.modal.filter = nextFilter;
+              for (let i = 0; i < state.modal.scans.length; i++) {
+                const item = state.modal.scans[i];
+                const raw = item.rawUrl || item;
+                const processed = nextFilter === 'color' ? raw : await PDFEngine.applyScannerFilter(raw, nextFilter);
+                state.modal.scans[i] = { rawUrl: raw, dataUrl: processed };
+              }
+              render();
+              if (activeStream) {
+                const v2 = document.getElementById('scan-video');
+                if (v2) v2.srcObject = activeStream;
+              }
             };
           }
 
@@ -3418,19 +3506,80 @@
           const toolDocSel = document.getElementById('tool-doc-select');
           if (toolDocSel && state.modal) {
             toolDocSel.onchange = (e) => {
+              const newDoc = getDocById(e.target.value);
               state.modal.docId = e.target.value;
-              if (state.modal.type === 'edit') {
-                delete state.modal.header;
-                delete state.modal.watermark;
-                delete state.modal.text;
+              if (state.modal.type === 'edit' && newDoc) {
+                state.modal.draftPages = (newDoc.pages || []).map((p) => ({ ...p }));
+                state.modal.pageIndex = 0;
+                const p0 = state.modal.draftPages[0] || {};
+                state.modal.header = p0.header || '';
+                state.modal.watermark = p0.watermark || '';
+              } else if (state.modal.type === 'split' && newDoc) {
+                state.modal.selectedPages = [1];
+                state.modal.range = '1';
+                state.modal.filename = newDoc.name.replace(/\.pdf$/i, '') + ' (Split)';
               }
               render();
+            };
+          }
+
+          const editPageSel = document.getElementById('edit-page-select');
+          if (editPageSel && state.modal?.type === 'edit') {
+            editPageSel.onchange = (e) => {
+              state.modal.pageIndex = Number(e.target.value);
+              render();
+            };
+          }
+
+          const editHeader = document.getElementById('edit-header');
+          if (editHeader && state.modal?.type === 'edit') {
+            editHeader.oninput = (e) => (state.modal.header = e.target.value);
+          }
+
+          const editWatermark = document.getElementById('edit-watermark');
+          if (editWatermark && state.modal?.type === 'edit') {
+            editWatermark.oninput = (e) => (state.modal.watermark = e.target.value);
+          }
+
+          const editTitle = document.getElementById('edit-page-title');
+          if (editTitle && state.modal?.type === 'edit') {
+            editTitle.oninput = (e) => {
+              const p = state.modal.draftPages[state.modal.pageIndex || 0];
+              if (p) p.title = e.target.value;
+            };
+          }
+
+          const editText = document.getElementById('edit-page-text');
+          if (editText && state.modal?.type === 'edit') {
+            editText.oninput = (e) => {
+              const p = state.modal.draftPages[state.modal.pageIndex || 0];
+              if (p) p.text = e.target.value;
             };
           }
 
           const compressSel = document.getElementById('compress-level');
           if (compressSel && state.modal) {
             compressSel.onchange = (e) => (state.modal.quality = parseFloat(e.target.value));
+          }
+
+          const splitRange = document.getElementById('split-range');
+          if (splitRange && state.modal?.type === 'split') {
+            splitRange.oninput = (e) => (state.modal.range = e.target.value);
+          }
+
+          const splitFilename = document.getElementById('split-filename');
+          if (splitFilename && state.modal?.type === 'split') {
+            splitFilename.oninput = (e) => (state.modal.filename = e.target.value);
+          }
+
+          const scanFilename = document.getElementById('scan-filename');
+          if (scanFilename && state.modal?.type === 'scan') {
+            scanFilename.oninput = (e) => (state.modal.filename = e.target.value);
+          }
+
+          const mergeFilename = document.getElementById('merge-filename');
+          if (mergeFilename && state.modal?.type === 'merge') {
+            mergeFilename.oninput = (e) => (state.modal.filename = e.target.value);
           }
         }
 
@@ -3524,6 +3673,34 @@
           const remScan = e.target.closest('[data-remove-scan]');
           if (remScan && state.modal?.type === 'scan') {
             state.modal.scans.splice(Number(remScan.dataset.removeScan), 1);
+            render();
+            return;
+          }
+
+          const mergeMoveBtn = e.target.closest('[data-merge-move]');
+          if (mergeMoveBtn && state.modal?.type === 'merge') {
+            const [idxStr, dirStr] = mergeMoveBtn.dataset.mergeMove.split(':');
+            const idx = Number(idxStr);
+            const next = idx + Number(dirStr);
+            const ids = state.modal.selectedIds;
+            if (next >= 0 && next < ids.length) {
+              const tmp = ids[idx];
+              ids[idx] = ids[next];
+              ids[next] = tmp;
+              render();
+            }
+            return;
+          }
+
+          const splitPageBtn = e.target.closest('[data-split-page]');
+          if (splitPageBtn && state.modal?.type === 'split') {
+            const pNum = Number(splitPageBtn.dataset.splitPage);
+            const list = new Set(state.modal.selectedPages || []);
+            if (list.has(pNum)) list.delete(pNum);
+            else list.add(pNum);
+            const sorted = [...list].sort((a, b) => a - b);
+            state.modal.selectedPages = sorted;
+            state.modal.range = sorted.join(',');
             render();
             return;
           }
@@ -3783,7 +3960,7 @@
             const rawUrl = c.toDataURL('image/jpeg', 0.9);
             const filter = state.modal.filter || 'scan';
             const processed = filter === 'color' ? rawUrl : await PDFEngine.applyScannerFilter(rawUrl, filter);
-            state.modal.scans.push(processed);
+            state.modal.scans.push({ rawUrl, dataUrl: processed });
             render();
             if (activeStream) {
               const v2 = document.getElementById('scan-video');
@@ -3792,7 +3969,7 @@
             showToast(`Captured page ${state.modal.scans.length}`);
           } else if (action === 'save-scan-pdf') {
             const fname = document.getElementById('scan-filename')?.value.trim() || 'Scanned Document';
-            const pages = state.modal.scans.map((s) => ({ type: 'image', dataUrl: s, rotation: 0 }));
+            const pages = state.modal.scans.map((s) => ({ type: 'image', dataUrl: s.dataUrl || s, rotation: 0 }));
             stopCamera();
             state.modal = null;
             await createAndSaveDoc({ name: fname, pages });
@@ -3832,21 +4009,43 @@
           } else if (action === 'run-compress') {
             const doc = getDocById(state.modal.docId);
             const quality = Number(document.getElementById('compress-level')?.value || 0.58);
-            const updated = await updateExistingDoc(doc, doc.pages, { quality });
+            const maxDim = quality < 0.5 ? 720 : quality < 0.7 ? 1024 : 1350;
+            const compressedPages = [];
+            for (const p of doc.pages) {
+              if (p.type === 'image' && p.dataUrl) {
+                const smaller = await PDFEngine.compressImageDataUrl(p.dataUrl, quality, maxDim);
+                compressedPages.push({ ...p, dataUrl: smaller });
+              } else {
+                compressedPages.push({
+                  ...p,
+                  text: String(p.text || '').replace(/[ \t]+/g, ' ').trim(),
+                });
+              }
+            }
+            const updated = await updateExistingDoc(doc, compressedPages, { quality });
             state.modal = null;
             state.lastCreatedId = updated.id;
             showToast(`Compressed ${updated.name} (${updated.displaySize})`);
             navigate('success');
+          } else if (action === 'edit-add-page') {
+            if (state.modal?.type === 'edit') {
+              state.modal.draftPages.push({
+                type: 'text',
+                title: `Page ${state.modal.draftPages.length + 1}`,
+                text: '',
+                rotation: 0,
+              });
+              state.modal.pageIndex = state.modal.draftPages.length - 1;
+              render();
+            }
           } else if (action === 'run-edit') {
             const doc = getDocById(state.modal.docId);
-            const header = document.getElementById('edit-header')?.value.trim() || '';
-            const watermark = document.getElementById('edit-watermark')?.value.trim() || '';
-            const text = document.getElementById('edit-page1-text')?.value ?? '';
-            const newPages = doc.pages.map((p, i) => ({
+            const header = (state.modal.header ?? document.getElementById('edit-header')?.value ?? '').trim();
+            const watermark = (state.modal.watermark ?? document.getElementById('edit-watermark')?.value ?? '').trim();
+            const newPages = (state.modal.draftPages || doc.pages).map((p) => ({
               ...p,
               header,
               watermark,
-              text: i === 0 && p.type === 'text' ? text : p.text,
             }));
             const updated = await updateExistingDoc(doc, newPages);
             state.modal = null;
@@ -3903,13 +4102,19 @@
             state.modal = null;
             showToast(`${updated.name} is now locked`);
             render();
+          } else if (action === 'run-unlock-remove') {
+            const doc = getDocById(state.modal.docId);
+            const updated = await updateExistingDoc(doc, doc.pages, { lockPin: null });
+            state.modal = null;
+            showToast(`Lock removed from ${updated.name}`);
+            render();
           } else if (action === 'verify-unlock') {
             const doc = getDocById(state.modal.docId);
             const entered = document.getElementById('unlock-pin-input')?.value.trim();
             if (entered !== doc.lockPin) return showToast('Incorrect password/PIN.');
             state.viewerDocId = doc.id;
             state.viewerPage = 0;
-            state.viewerTab = 'visual';
+            state.viewerTab = doc.isExternal ? 'native' : 'visual';
             state.modal = { type: 'viewer', docId: doc.id };
             render();
           } else if (action === 'open-rename') {
@@ -3928,6 +4133,15 @@
             }
             state.modal = null;
             showToast(`Renamed to ${newName}`);
+            render();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && (state.modal || state.drawerOpen)) {
+            stopCamera();
+            state.modal = null;
+            state.drawerOpen = false;
             render();
           }
         });

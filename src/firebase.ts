@@ -19,7 +19,6 @@ import {
   onSnapshot,
   query,
   where,
-  orderBy,
   serverTimestamp,
   Unsubscribe,
 } from 'firebase/firestore';
