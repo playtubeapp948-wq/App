@@ -1,0 +1,3822 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>PDF Maker – All in One</title>
+    <meta name="description" content="Create, scan, edit, merge, split, compress, rotate, lock, and share PDFs right in your browser." />
+    <meta property="og:title" content="PDF Maker – All in One" />
+    <meta property="og:description" content="Create, scan, edit, merge, split, compress, rotate, lock, and share PDFs right in your browser." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --brand: #d91b1b;
+        --brand-dark: #b91616;
+        --brand-soft: #fee2e2;
+        --brand-tint: rgba(217, 27, 27, 0.08);
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --surface-2: #f8fafc;
+        --border: #e5e7eb;
+        --border-strong: #d1d5db;
+        --text: #0f172a;
+        --text-muted: #64748b;
+        --text-soft: #94a3b8;
+        --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+        --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+        --tile-blue: #dbeafe;
+        --tile-blue-ink: #1d4ed8;
+        --tile-green: #dcfce7;
+        --tile-green-ink: #15803d;
+        --tile-purple: #ede9fe;
+        --tile-purple-ink: #6d28d9;
+        --tile-peach: #ffedd5;
+        --tile-peach-ink: #c2410c;
+        --success: #16a34a;
+        --success-soft: #dcfce7;
+        --radius-sm: 10px;
+        --radius-md: 14px;
+        --radius-lg: 18px;
+        --radius-xl: 22px;
+        --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      html.dark {
+        --bg: #0b0f17;
+        --surface: #131a26;
+        --surface-2: #1a2333;
+        --border: #243044;
+        --border-strong: #334155;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --text-soft: #64748b;
+        --brand-soft: rgba(217, 27, 27, 0.18);
+        --brand-tint: rgba(217, 27, 27, 0.14);
+        --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+        --tile-blue: rgba(37, 99, 235, 0.18);
+        --tile-blue-ink: #60a5fa;
+        --tile-green: rgba(22, 163, 74, 0.18);
+        --tile-green-ink: #4ade80;
+        --tile-purple: rgba(124, 58, 237, 0.18);
+        --tile-purple-ink: #a78bfa;
+        --tile-peach: rgba(234, 88, 12, 0.18);
+        --tile-peach-ink: #fb923c;
+        --success-soft: rgba(22, 163, 74, 0.2);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        font-family: var(--font-sans);
+        background-color: var(--bg);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.5;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+        padding: 0;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+
+      /* App Shell */
+      .app-shell {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Desktop Sidebar Rail (hidden on mobile) */
+      .desktop-rail {
+        display: none;
+      }
+
+      .main-viewport {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      /* Top App Bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--brand);
+        color: #ffffff;
+        height: 56px;
+        padding: 0 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        box-shadow: 0 2px 10px rgba(217, 27, 27, 0.22);
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .topbar-title {
+        font-size: 1.0625rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin: 0;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: inherit;
+        transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), transform 120ms ease;
+      }
+
+      .icon-btn:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.95);
+      }
+
+      .icon-btn-surface {
+        color: var(--text-muted);
+      }
+
+      .icon-btn-surface:hover {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      /* Scrollable Content */
+      .content-area {
+        flex: 1;
+        width: 100%;
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 16px 16px 88px;
+      }
+
+      /* Bottom Tab Bar (Mobile) */
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        height: 64px;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      .bottom-tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 48px;
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 600;
+        transition: color 150ms ease;
+      }
+
+      .bottom-tab.active {
+        color: var(--brand);
+      }
+
+      .bottom-tab svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      /* Desktop Breakpoint */
+      @media (min-width: 900px) {
+        .app-shell {
+          flex-direction: row;
+        }
+
+        .desktop-rail {
+          display: flex;
+          flex-direction: column;
+          width: 252px;
+          flex-shrink: 0;
+          background: var(--surface);
+          border-right: 1px solid var(--border);
+          padding: 20px 14px;
+          position: sticky;
+          top: 0;
+          height: 100dvh;
+          z-index: 30;
+        }
+
+        .rail-brand {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 4px 10px 20px;
+          border-bottom: 1px solid var(--border);
+          margin-bottom: 16px;
+        }
+
+        .rail-brand-title {
+          font-size: 1.05rem;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          color: var(--text);
+          white-space: nowrap;
+        }
+
+        .rail-nav {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          flex: 1;
+        }
+
+        .rail-link {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 11px 14px;
+          border-radius: 12px;
+          font-size: 0.9375rem;
+          font-weight: 600;
+          color: var(--text-muted);
+          transition: background-color 150ms ease, color 150ms ease;
+          white-space: nowrap;
+        }
+
+        .rail-link:hover {
+          background: var(--surface-2);
+          color: var(--text);
+        }
+
+        .rail-link.active {
+          background: var(--brand-tint);
+          color: var(--brand);
+        }
+
+        .rail-cta {
+          margin-top: 12px;
+          margin-bottom: 16px;
+        }
+
+        .rail-user {
+          padding: 12px 10px 0;
+          border-top: 1px solid var(--border);
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .bottom-nav {
+          display: none;
+        }
+
+        .content-area {
+          padding: 24px 32px 48px;
+        }
+
+        .topbar {
+          background: var(--surface);
+          color: var(--text);
+          border-bottom: 1px solid var(--border);
+          box-shadow: none;
+          padding: 0 32px;
+          height: 64px;
+        }
+
+        .topbar .icon-btn:hover {
+          background: var(--surface-2);
+        }
+
+        .mobile-only-btn {
+          display: none;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 46px;
+        padding: 10px 20px;
+        border-radius: 12px;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background: var(--brand);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(217, 27, 27, 0.24);
+      }
+
+      .btn-primary:hover {
+        background: var(--brand-dark);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-outline {
+        background: var(--surface);
+        color: var(--text);
+        border: 1.5px solid var(--border-strong);
+      }
+
+      .btn-outline:hover {
+        background: var(--surface-2);
+      }
+
+      .btn-outline-red {
+        background: var(--surface);
+        color: var(--brand);
+        border: 1.5px solid var(--brand);
+      }
+
+      .btn-outline-red:hover {
+        background: var(--brand-tint);
+      }
+
+      .btn-ghost {
+        color: var(--text-muted);
+      }
+
+      .btn-ghost:hover {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      .btn-full {
+        width: 100%;
+      }
+
+      /* Cards & Surfaces */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+      }
+
+      /* Hero Banner (Home) */
+      .hero-banner {
+        width: 100%;
+        background: linear-gradient(135deg, #e11d1d 0%, #c81414 100%);
+        color: #ffffff;
+        border-radius: var(--radius-xl);
+        padding: 20px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        text-align: left;
+        box-shadow: 0 10px 24px -6px rgba(217, 27, 27, 0.4);
+        transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .hero-banner:hover {
+        transform: translateY(-2px);
+      }
+
+      .hero-banner h2 {
+        margin: 0;
+        font-size: clamp(1.125rem, 2.5vw, 1.45rem);
+        font-weight: 800;
+        line-height: 1.25;
+        text-wrap: balance;
+      }
+
+      .hero-banner p {
+        margin: 6px 0 0;
+        font-size: 0.875rem;
+        color: rgba(255, 255, 255, 0.88);
+      }
+
+      /* Grids */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      @media (min-width: 900px) {
+        .home-desktop-grid {
+          display: grid;
+          grid-template-columns: 1.25fr 1fr;
+          gap: 24px;
+          align-items: start;
+        }
+        .grid-2 {
+          gap: 14px;
+        }
+      }
+
+      /* Action Cards on Home */
+      .action-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 18px 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 10px;
+        min-height: 112px;
+        box-shadow: var(--shadow-sm);
+        transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .action-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--border-strong);
+        box-shadow: var(--shadow-md);
+      }
+
+      .action-card-label {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.25;
+      }
+
+      /* Quick Tool Mini Cards */
+      .quick-tool-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 12px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        min-height: 76px;
+        transition: transform 150ms ease, border-color 150ms ease;
+      }
+
+      .quick-tool-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--border-strong);
+      }
+
+      .quick-tool-card span {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      /* Section Title */
+      .section-heading {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text);
+        margin: 22px 0 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      /* Source Option Cards (Create PDF) */
+      .source-option {
+        width: 100%;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-align: left;
+        transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease;
+      }
+
+      .source-option:hover {
+        border-color: var(--border-strong);
+      }
+
+      .source-option.selected {
+        border-color: var(--brand);
+        background: var(--brand-tint);
+      }
+
+      .source-icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .source-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text);
+        margin: 0;
+      }
+
+      .source-desc {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        margin: 2px 0 0;
+      }
+
+      /* PDF File List Row */
+      .pdf-row {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 12px 12px 12px 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .pdf-row:hover {
+        border-color: var(--border-strong);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .pdf-row-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+      }
+
+      .pdf-badge {
+        width: 40px;
+        height: 46px;
+        border-radius: 8px;
+        background: var(--brand);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 11px;
+        letter-spacing: 0.02em;
+        position: relative;
+        flex-shrink: 0;
+        box-shadow: 0 2px 6px rgba(217, 27, 27, 0.24);
+      }
+
+      .pdf-badge::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 10px;
+        height: 10px;
+        background: rgba(255, 255, 255, 0.35);
+        border-bottom-left-radius: 6px;
+      }
+
+      .pdf-name {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin: 0;
+      }
+
+      .pdf-meta {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin: 2px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      /* Tool Tiles (PDF Tools Screen) */
+      .tool-tile {
+        border-radius: var(--radius-lg);
+        padding: 22px 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 10px;
+        min-height: 120px;
+        border: 1px solid rgba(15, 23, 42, 0.05);
+        transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease;
+      }
+
+      .tool-tile:hover {
+        transform: translateY(-2px);
+        filter: brightness(0.98);
+      }
+
+      .tool-tile-title {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.25;
+      }
+
+      .tile-blue { background: var(--tile-blue); color: var(--tile-blue-ink); }
+      .tile-green { background: var(--tile-green); color: var(--tile-green-ink); }
+      .tile-purple { background: var(--tile-purple); color: var(--tile-purple-ink); }
+      .tile-peach { background: var(--tile-peach); color: var(--tile-peach-ink); }
+
+      /* Share Grid */
+      .share-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+
+      .share-target {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 14px 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        min-height: 88px;
+        transition: transform 150ms ease, border-color 150ms ease;
+      }
+
+      .share-target:hover {
+        transform: translateY(-2px);
+        border-color: var(--brand);
+      }
+
+      .share-target span {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      /* Settings List */
+      .settings-group {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .settings-row {
+        width: 100%;
+        padding: 14px 16px;
+        min-height: 54px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        transition: background-color 120ms ease;
+      }
+
+      .settings-row:last-child {
+        border-bottom: none;
+      }
+
+      .settings-row:hover {
+        background: var(--surface-2);
+      }
+
+      .settings-row-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 600;
+        font-size: 0.9375rem;
+      }
+
+      .settings-row-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      /* Toggle Switch */
+      .switch {
+        position: relative;
+        width: 46px;
+        height: 26px;
+        background: var(--border-strong);
+        border-radius: 999px;
+        transition: background-color 180ms ease;
+        flex-shrink: 0;
+      }
+
+      .switch.on {
+        background: var(--success);
+      }
+
+      .switch::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        background: #ffffff;
+        border-radius: 50%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .switch.on::after {
+        transform: translateX(20px);
+      }
+
+      /* Inputs & Form Fields */
+      .field-label {
+        display: block;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+
+      .input,
+      .textarea,
+      .select {
+        width: 100%;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        padding: 11px 14px;
+        font-size: 0.9375rem;
+        color: var(--text);
+        transition: border-color 150ms ease;
+      }
+
+      .input:focus,
+      .textarea:focus,
+      .select:focus {
+        outline: none;
+        border-color: var(--brand);
+      }
+
+      .textarea {
+        resize: vertical;
+        min-height: 140px;
+        line-height: 1.55;
+      }
+
+      /* Auth / Welcome Screen */
+      .auth-shell {
+        min-height: 100dvh;
+        background: var(--surface);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .auth-wave-top {
+        width: 100%;
+        height: 88px;
+        display: block;
+        flex-shrink: 0;
+      }
+
+      .auth-wave-bottom {
+        width: 100%;
+        height: 76px;
+        display: block;
+        flex-shrink: 0;
+      }
+
+      .auth-center {
+        width: 100%;
+        max-width: 400px;
+        margin: 0 auto;
+        padding: 20px 24px;
+        text-align: center;
+      }
+
+      .brand-square {
+        width: 78px;
+        height: 86px;
+        background: var(--brand);
+        color: #ffffff;
+        border-radius: 18px;
+        margin: 0 auto 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 800;
+        position: relative;
+        box-shadow: 0 12px 26px rgba(217, 27, 27, 0.28);
+      }
+
+      .brand-square::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 22px;
+        height: 22px;
+        background: rgba(255, 255, 255, 0.32);
+        border-bottom-left-radius: 12px;
+      }
+
+      /* Modal & Bottom Sheet */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        background: rgba(15, 23, 42, 0.56);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0;
+      }
+
+      @media (min-width: 640px) {
+        .modal-backdrop {
+          align-items: center;
+          padding: 20px;
+        }
+      }
+
+      .modal-panel {
+        width: 100%;
+        max-width: 560px;
+        max-height: 90dvh;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px 24px 0 0;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        animation: slideUp 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .modal-panel.modal-wide {
+        max-width: 820px;
+      }
+
+      @media (min-width: 640px) {
+        .modal-panel {
+          border-radius: 20px;
+        }
+      }
+
+      .modal-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .modal-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        margin: 0;
+      }
+
+      .modal-body {
+        padding: 18px 20px;
+        overflow-y: auto;
+        flex: 1;
+      }
+
+      .modal-footer {
+        padding: 14px 20px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      /* Slide-out Drawer */
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        background: rgba(15, 23, 42, 0.48);
+        backdrop-filter: blur(3px);
+        display: flex;
+      }
+
+      .drawer-panel {
+        width: 280px;
+        max-width: 82vw;
+        height: 100%;
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        padding: 20px 14px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Toast */
+      .toast-wrap {
+        position: fixed;
+        bottom: 78px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 100;
+        pointer-events: none;
+        width: calc(100% - 32px);
+        max-width: 420px;
+      }
+
+      @media (min-width: 900px) {
+        .toast-wrap {
+          bottom: 24px;
+        }
+      }
+
+      .toast {
+        background: #0f172a;
+        color: #ffffff;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: fadeIn 160ms ease;
+      }
+
+      html.dark .toast {
+        background: #f8fafc;
+        color: #0f172a;
+      }
+
+      /* Thumbnails & Previews */
+      .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+        gap: 10px;
+      }
+
+      .photo-thumb {
+        position: relative;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        overflow: hidden;
+        background: var(--surface-2);
+        aspect-ratio: 3/4;
+      }
+
+      .photo-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .photo-thumb-controls {
+        position: absolute;
+        inset: auto 0 0 0;
+        padding: 4px;
+        background: rgba(15, 23, 42, 0.72);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .mini-ctrl {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .mini-ctrl:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      /* PDF Paper Preview inside Viewer */
+      .pdf-paper {
+        background: #ffffff;
+        color: #111827;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+        width: 100%;
+        max-width: 560px;
+        min-height: 360px;
+        margin: 0 auto;
+        padding: 28px 26px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .pdf-watermark {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: rgba(217, 27, 27, 0.14);
+        transform: rotate(-28deg);
+        user-select: none;
+      }
+
+      .success-circle {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: var(--success);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        box-shadow: 0 12px 28px rgba(22, 163, 74, 0.28);
+      }
+
+      .camera-box {
+        width: 100%;
+        aspect-ratio: 4/3;
+        background: #0f172a;
+        border-radius: 14px;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .camera-box video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      @keyframes slideUp {
+        from { transform: translateY(18px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <script>
+      (() => {
+        'use strict';
+
+        // ============================================================
+        // 1. PURE JS PDF-1.4 BINARY ENGINE (ZERO EXTERNAL DEPS)
+        // ============================================================
+        const PDFEngine = {
+          strToBytes(str) {
+            const bytes = new Uint8Array(str.length);
+            for (let i = 0; i < str.length; i++) {
+              bytes[i] = str.charCodeAt(i) & 0xff;
+            }
+            return bytes;
+          },
+
+          escapePdfText(str) {
+            return String(str || '')
+              .replace(/[^\x20-\x7E]/g, ' ')
+              .replace(/\\/g, '\\\\')
+              .replace(/\(/g, '\\(')
+              .replace(/\)/g, '\\)');
+          },
+
+          wrapLines(text, maxChars) {
+            const rawLines = String(text || '').split(/\r?\n/);
+            const out = [];
+            for (const line of rawLines) {
+              if (!line.trim()) {
+                out.push('');
+                continue;
+              }
+              const words = line.split(/\s+/);
+              let current = '';
+              for (const w of words) {
+                if ((current + ' ' + w).trim().length <= maxChars) {
+                  current = (current + ' ' + w).trim();
+                } else {
+                  if (current) out.push(current);
+                  if (w.length > maxChars) {
+                    for (let i = 0; i < w.length; i += maxChars) {
+                      out.push(w.slice(i, i + maxChars));
+                    }
+                    current = '';
+                  } else {
+                    current = w;
+                  }
+                }
+              }
+              if (current) out.push(current);
+            }
+            return out.length ? out : [''];
+          },
+
+          dataUrlToJpegInfo(dataUrl, quality = 0.85, maxDim = 1400) {
+            return new Promise((resolve, reject) => {
+              const img = new Image();
+              img.onload = () => {
+                let w = img.naturalWidth || img.width || 800;
+                let h = img.naturalHeight || img.height || 1000;
+                const scale = Math.min(1, maxDim / Math.max(w, h));
+                w = Math.max(1, Math.round(w * scale));
+                h = Math.max(1, Math.round(h * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                const jpegUrl = canvas.toDataURL('image/jpeg', quality);
+                const base64 = jpegUrl.split(',')[1];
+                const bin = atob(base64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                resolve({ bytes, width: w, height: h, jpegUrl });
+              };
+              img.onerror = () => reject(new Error('Could not decode image'));
+              img.src = dataUrl;
+            });
+          },
+
+          async applyScannerFilter(dataUrl, mode = 'scan') {
+            return new Promise((resolve) => {
+              const img = new Image();
+              img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth || 800;
+                canvas.height = img.naturalHeight || 1000;
+                const ctx = canvas.getContext('2d');
+                if (mode === 'scan') {
+                  ctx.filter = 'grayscale(100%) contrast(155%) brightness(108%)';
+                } else if (mode === 'bw') {
+                  ctx.filter = 'grayscale(100%) contrast(210%) brightness(115%)';
+                }
+                ctx.drawImage(img, 0, 0);
+                resolve(canvas.toDataURL('image/jpeg', 0.86));
+              };
+              img.onerror = () => resolve(dataUrl);
+              img.src = dataUrl;
+            });
+          },
+
+          async buildPDF(docSpec) {
+            // docSpec: { title, pages: [{ type: 'text'|'image', title?, text?, dataUrl?, rotation?, watermark?, header? }], pageSize?: 'A4'|'Letter', orientation?: 'portrait'|'landscape', font?: 'Helvetica'|'Times-Roman'|'Courier', fontSize?: number, quality?: number }
+            const quality = docSpec.quality ?? 0.85;
+            const maxDim = quality < 0.6 ? 900 : quality < 0.8 ? 1150 : 1500;
+            const baseW = docSpec.pageSize === 'Letter' ? 612 : 595;
+            const baseH = docSpec.pageSize === 'Letter' ? 792 : 842;
+            const pageW = docSpec.orientation === 'landscape' ? baseH : baseW;
+            const pageH = docSpec.orientation === 'landscape' ? baseW : baseH;
+            const fontName = docSpec.font || 'Helvetica';
+            const fontSize = Number(docSpec.fontSize) || 12;
+
+            const objects = [];
+            const addObj = (chunks) => {
+              objects.push(chunks);
+              return objects.length; // 1-based object ID
+            };
+
+            const catalogId = addObj([]); // 1
+            const pagesId = addObj([]); // 2
+            const fontRegularId = addObj([this.strToBytes(`<< /Type /Font /Subtype /Type1 /BaseFont /${fontName} /Encoding /WinAnsiEncoding >>`)]); // 3
+            const fontBoldId = addObj([this.strToBytes(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>`)]); // 4
+
+            const pageIds = [];
+            const pages = docSpec.pages && docSpec.pages.length ? docSpec.pages : [{ type: 'text', text: docSpec.title || 'Empty PDF' }];
+
+            for (let idx = 0; idx < pages.length; idx++) {
+              const p = pages[idx];
+              const rot = ((p.rotation || 0) % 360 + 360) % 360;
+              let streamCmds = '';
+              let xObjectDict = '';
+
+              if (p.type === 'image' && p.dataUrl) {
+                try {
+                  const info = await this.dataUrlToJpegInfo(p.dataUrl, quality, maxDim);
+                  const imgObjId = addObj([
+                    this.strToBytes(
+                      `<< /Type /XObject /Subtype /Image /Width ${info.width} /Height ${info.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${info.bytes.length} >>\nstream\n`
+                    ),
+                    info.bytes,
+                    this.strToBytes('\nendstream'),
+                  ]);
+                  const margin = 32;
+                  const availW = pageW - margin * 2;
+                  const availH = pageH - margin * 2;
+                  const ratio = Math.min(availW / info.width, availH / info.height);
+                  const drawW = +(info.width * ratio).toFixed(2);
+                  const drawH = +(info.height * ratio).toFixed(2);
+                  const x = +((pageW - drawW) / 2).toFixed(2);
+                  const y = +((pageH - drawH) / 2).toFixed(2);
+                  streamCmds += `q\n${drawW} 0 0 ${drawH} ${x} ${y} cm\n/Im1 Do\nQ\n`;
+                  xObjectDict = `/XObject << /Im1 ${imgObjId} 0 R >>`;
+                } catch {
+                  streamCmds += `BT /F1 14 Tf 50 ${pageH - 80} Td (${this.escapePdfText('Image page ' + (idx + 1))}) Tj ET\n`;
+                }
+              } else {
+                const marginX = 48;
+                let cursorY = pageH - 54;
+                if (p.title) {
+                  streamCmds += `BT /F2 17 Tf ${marginX} ${cursorY} Td (${this.escapePdfText(p.title)}) Tj ET\n`;
+                  cursorY -= 26;
+                }
+                const charsPerLine = Math.max(36, Math.floor((pageW - marginX * 2) / (fontSize * 0.54)));
+                const lines = this.wrapLines(p.text || '', charsPerLine);
+                const lineH = Math.round(fontSize * 1.48);
+                streamCmds += `BT /F1 ${fontSize} Tf\n`;
+                let first = true;
+                for (const ln of lines) {
+                  if (cursorY < 48) break;
+                  if (first) {
+                    streamCmds += `${marginX} ${cursorY} Td (${this.escapePdfText(ln)}) Tj\n`;
+                    first = false;
+                  } else {
+                    streamCmds += `0 -${lineH} Td (${this.escapePdfText(ln)}) Tj\n`;
+                  }
+                  cursorY -= lineH;
+                }
+                streamCmds += 'ET\n';
+              }
+
+              if (p.header) {
+                streamCmds += `BT /F1 9 Tf 0.4 0.4 0.4 rg 48 ${pageH - 24} Td (${this.escapePdfText(p.header)}) Tj ET\n`;
+              }
+              if (p.watermark) {
+                streamCmds += `q 0.85 0.15 0.15 rg BT /F2 28 Tf 1 0 0 1 ${Math.round(pageW * 0.2)} ${Math.round(pageH * 0.48)} Tm (${this.escapePdfText(p.watermark)}) Tj ET Q\n`;
+              }
+              if (docSpec.lockedHint) {
+                streamCmds += `BT /F1 8 Tf 0.55 0.55 0.55 rg 48 22 Td (${this.escapePdfText('Protected in PDF Maker')}) Tj ET\n`;
+              }
+
+              const streamBytes = this.strToBytes(streamCmds);
+              const contentId = addObj([
+                this.strToBytes(`<< /Length ${streamBytes.length} >>\nstream\n`),
+                streamBytes,
+                this.strToBytes('\nendstream'),
+              ]);
+
+              const pageDict = `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${pageW} ${pageH}] ${
+                rot ? `/Rotate ${rot}` : ''
+              } /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> ${xObjectDict} >> /Contents ${contentId} 0 R >>`;
+              const pageId = addObj([this.strToBytes(pageDict)]);
+              pageIds.push(pageId);
+            }
+
+            objects[catalogId - 1] = [this.strToBytes(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`)];
+            objects[pagesId - 1] = [
+              this.strToBytes(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`),
+            ];
+
+            // Assemble PDF with exact byte offsets
+            const parts = [];
+            let offset = 0;
+            const pushBytes = (u8) => {
+              parts.push(u8);
+              offset += u8.length;
+            };
+
+            pushBytes(this.strToBytes('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'));
+            const offsets = [0];
+
+            for (let i = 0; i < objects.length; i++) {
+              offsets.push(offset);
+              pushBytes(this.strToBytes(`${i + 1} 0 obj\n`));
+              for (const chunk of objects[i]) {
+                pushBytes(chunk);
+              }
+              pushBytes(this.strToBytes('\nendobj\n'));
+            }
+
+            const xrefStart = offset;
+            let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+            for (let i = 1; i < offsets.length; i++) {
+              xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+            }
+            xref += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+            pushBytes(this.strToBytes(xref));
+
+            const total = new Uint8Array(offset);
+            let pos = 0;
+            for (const p of parts) {
+              total.set(p, pos);
+              pos += p.length;
+            }
+            return total;
+          },
+
+          paginateText(title, text, maxLinesPerPage = 34, charsPerLine = 74) {
+            const wrapped = this.wrapLines(text, charsPerLine);
+            const pages = [];
+            for (let i = 0; i < wrapped.length; i += maxLinesPerPage) {
+              pages.push({
+                type: 'text',
+                title: i === 0 ? title : `${title} (cont.)`,
+                text: wrapped.slice(i, i + maxLinesPerPage).join('\n'),
+                rotation: 0,
+              });
+            }
+            return pages.length ? pages : [{ type: 'text', title, text: '', rotation: 0 }];
+          },
+
+          inspectExternalPdf(bytes, filename) {
+            const decoder = new TextDecoder('latin1');
+            const raw = decoder.decode(bytes);
+            const pageMatches = raw.match(/\/Type\s*\/Page\b(?!s)/g);
+            const countMatch = raw.match(/\/Count\s+(\d+)/);
+            const pageCount = Math.max(1, pageMatches ? pageMatches.length : countMatch ? parseInt(countMatch[1], 10) : 1);
+            const pages = [];
+            for (let i = 0; i < pageCount; i++) {
+              pages.push({
+                type: 'text',
+                title: `${filename} — Page ${i + 1}`,
+                text: `Imported PDF document (${filename}).\nPage ${i + 1} of ${pageCount}.\n\nUse the built-in PDF Viewer tab "Native PDF" to view the original embedded PDF rendering, or edit/annotate and save a regenerated copy.`,
+                rotation: 0,
+              });
+            }
+            return pages;
+          },
+        };
+
+        // ============================================================
+        // 2. INDEXEDDB PERSISTENCE
+        // ============================================================
+        const DB = {
+          dbName: 'pdf_maker_all_in_one_db',
+          storeName: 'pdfs',
+          _db: null,
+
+          async open() {
+            if (this._db) return this._db;
+            return new Promise((resolve) => {
+              try {
+                const req = indexedDB.open(this.dbName, 1);
+                req.onupgradeneeded = (e) => {
+                  const db = e.target.result;
+                  if (!db.objectStoreNames.contains(this.storeName)) {
+                    db.createObjectStore(this.storeName, { keyPath: 'id' });
+                  }
+                };
+                req.onsuccess = () => {
+                  this._db = req.result;
+                  resolve(this._db);
+                };
+                req.onerror = () => resolve(null);
+              } catch {
+                resolve(null);
+              }
+            });
+          },
+
+          async getAll() {
+            const db = await this.open();
+            if (!db) return [];
+            return new Promise((resolve) => {
+              const tx = db.transaction(this.storeName, 'readonly');
+              const req = tx.objectStore(this.storeName).getAll();
+              req.onsuccess = () => resolve(req.result || []);
+              req.onerror = () => resolve([]);
+            });
+          },
+
+          async put(doc) {
+            const db = await this.open();
+            if (!db) return;
+            return new Promise((resolve) => {
+              const tx = db.transaction(this.storeName, 'readwrite');
+              tx.objectStore(this.storeName).put(doc);
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            });
+          },
+
+          async remove(id) {
+            const db = await this.open();
+            if (!db) return;
+            return new Promise((resolve) => {
+              const tx = db.transaction(this.storeName, 'readwrite');
+              tx.objectStore(this.storeName).delete(id);
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            });
+          },
+
+          async clearAll() {
+            const db = await this.open();
+            if (!db) return;
+            return new Promise((resolve) => {
+              const tx = db.transaction(this.storeName, 'readwrite');
+              tx.objectStore(this.storeName).clear();
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            });
+          },
+        };
+
+        // ============================================================
+        // 3. TRANSLATIONS & INITIAL SAMPLE DATA
+        // ============================================================
+        const I18N = {
+          English: {
+            appTitle: 'PDF Maker',
+            home: 'Home',
+            myPdfs: 'My PDFs',
+            tools: 'Tools',
+            settings: 'Settings',
+            createPdf: 'Create PDF',
+            scanPdf: 'Scan PDF',
+            mergePdf: 'Merge PDF',
+            splitPdf: 'Split PDF',
+            pdfTools: 'PDF Tools',
+            sharePdf: 'Share PDF',
+            heroTitle: 'Create Your PDF in Just One Click!',
+            heroSub: 'Convert photos, text, and documents instantly.',
+            successTitle: 'PDF Created Successfully!',
+            successSub: 'Your PDF has been saved in My PDFs.',
+            viewPdf: 'View PDF',
+            share: 'Share',
+            backHome: 'Back to Home',
+          },
+          Hinglish: {
+            appTitle: 'PDF Maker',
+            home: 'Home',
+            myPdfs: 'Mere PDFs',
+            tools: 'Tools',
+            settings: 'Settings',
+            createPdf: 'PDF Banayein',
+            scanPdf: 'PDF Scan',
+            mergePdf: 'PDF Jodein',
+            splitPdf: 'PDF Baantein',
+            pdfTools: 'PDF Tools',
+            sharePdf: 'PDF Share Karein',
+            heroTitle: 'Sirf Ek Click Mein Apna PDF Banayein!',
+            heroSub: 'Photos, text aur documents ko turant PDF banayein.',
+            successTitle: 'PDF Safaltapurvak Ban Gaya!',
+            successSub: 'Aapka PDF My PDFs mein save ho gaya hai.',
+            viewPdf: 'PDF Dekhein',
+            share: 'Share Karein',
+            backHome: 'Home Par Jayein',
+          },
+          Hindi: {
+            appTitle: 'PDF मेकर',
+            home: 'होम',
+            myPdfs: 'मेरे PDFs',
+            tools: 'टूल्स',
+            settings: 'सेटिंग्स',
+            createPdf: 'PDF बनाएँ',
+            scanPdf: 'PDF स्कैन',
+            mergePdf: 'PDF जोड़ें',
+            splitPdf: 'PDF विभाजित करें',
+            pdfTools: 'PDF टूल्स',
+            sharePdf: 'PDF साझा करें',
+            heroTitle: 'सिर्फ एक क्लिक में अपना PDF बनाएँ!',
+            heroSub: 'फ़ोटो, टेक्स्ट और दस्तावेज़ तुरंत PDF में बदलें।',
+            successTitle: 'PDF सफलतापूर्वक बन गया!',
+            successSub: 'आपका PDF मेरे PDFs में सहेजा गया है।',
+            viewPdf: 'PDF देखें',
+            share: 'साझा करें',
+            backHome: 'होम पर वापस जाएँ',
+          },
+        };
+
+        const SAMPLE_DOCS = [
+          {
+            id: 'sample-resume',
+            name: 'My Resume.pdf',
+            date: '14 Apr 2025',
+            createdAt: 1744630000000,
+            displaySize: '2.1 MB',
+            pages: [
+              {
+                type: 'text',
+                title: 'RUPESH KUMAR — SOFTWARE ENGINEER',
+                text: 'Email: rupesh@gmail.com | Location: Bengaluru, India\n\nPROFESSIONAL SUMMARY\nFull-stack product engineer with 5+ years of experience building fast, accessible web and mobile applications.\n\nCORE SKILLS\n- JavaScript, TypeScript, HTML5, CSS3, Node.js\n- Mobile-first UI architecture & client-side document processing\n- Cloud databases, REST APIs, performance optimization\n\nEXPERIENCE\nSenior Frontend Engineer (2022 - Present)\nLed design and engineering of document productivity tools serving 120k+ monthly active users.',
+                rotation: 0,
+              },
+              {
+                type: 'text',
+                title: 'EDUCATION & PROJECTS',
+                text: 'B.Tech in Computer Science — 2020\n\nSELECTED PROJECTS\n1. PDF Maker All-in-One: Zero-latency browser PDF builder, merger, and scanner.\n2. Offline Notes Sync: IndexedDB-backed cross-device notebook.',
+                rotation: 0,
+              },
+            ],
+          },
+          {
+            id: 'sample-report',
+            name: 'Project Report.pdf',
+            date: '12 Apr 2025',
+            createdAt: 1744450000000,
+            displaySize: '1.8 MB',
+            pages: [
+              {
+                type: 'text',
+                title: 'Q2 PRODUCT LAUNCH REPORT',
+                text: 'Prepared by: Product & Engineering Team\nDate: 12 April 2025\n\n1. EXECUTIVE SUMMARY\nDocument conversion reliability reached 99.8% across mobile and desktop browsers. Average export time fell below 180ms using local client-side binary generation.\n\n2. KEY DELIVERABLES\n- Photo-to-PDF batch converter\n- One-tap Merge & Split workspace\n- Local PIN lock and instant share sheet',
+                rotation: 0,
+              },
+            ],
+          },
+          {
+            id: 'sample-notes',
+            name: 'Notes.pdf',
+            date: '10 Apr 2025',
+            createdAt: 1744280000000,
+            displaySize: '865 KB',
+            pages: [
+              {
+                type: 'text',
+                title: 'MEETING & STUDY NOTES',
+                text: '- Finalize PDF compression presets (Low, Medium, High)\n- Ensure 44px minimum touch targets on mobile toolbars\n- Test multi-page image export with A4 & Letter layouts\n- Share generated PDFs seamlessly via WhatsApp, Gmail & Drive',
+                rotation: 0,
+              },
+            ],
+          },
+          {
+            id: 'sample-shopping',
+            name: 'Shopping List.pdf',
+            date: '8 Apr 2025',
+            createdAt: 1744110000000,
+            displaySize: '412 KB',
+            pages: [
+              {
+                type: 'text',
+                title: 'WEEKLY GROCERY & HOME LIST',
+                text: '1. Fresh Fruits & Vegetables\n2. Whole Wheat Flour (5 kg)\n3. Olive Oil & Spices\n4. Coffee Beans & Green Tea\n5. A4 Printer Paper & Gel Pens',
+                rotation: 0,
+              },
+            ],
+          },
+          {
+            id: 'sample-study',
+            name: 'Study Material.pdf',
+            date: '5 Apr 2025',
+            createdAt: 1743850000000,
+            displaySize: '1.2 MB',
+            pages: [
+              {
+                type: 'text',
+                title: 'DATA STRUCTURES QUICK REFERENCE',
+                text: 'Arrays & Strings: O(1) index access, O(n) search\nHash Maps: O(1) average lookup and insertion\nBinary Search Trees: O(log n) balanced operations\nGraph Traversal: BFS (shortest unweighted path), DFS (cycle detection & topological sort)',
+                rotation: 0,
+              },
+            ],
+          },
+        ];
+
+        // ============================================================
+        // 4. APPLICATION STATE
+        // ============================================================
+        const savedPrefs = (() => {
+          try {
+            return JSON.parse(localStorage.getItem('pdf_maker_prefs') || '{}');
+          } catch {
+            return {};
+          }
+        })();
+
+        const state = {
+          screen: savedPrefs.signedOut ? 'auth' : 'home', // auth | home | create | files | tools | share | settings | success
+          prevScreen: 'home',
+          user: savedPrefs.user || {
+            name: 'Rupesh Kumar',
+            email: 'rupesh@gmail.com',
+          },
+          theme: savedPrefs.theme || 'light',
+          language: savedPrefs.language || 'English',
+          notifications: savedPrefs.notifications !== undefined ? savedPrefs.notifications : true,
+          docs: [],
+          searchOpen: false,
+          searchQuery: '',
+          sortBy: 'newest',
+          createMode: 'photos', // photos | text | documents
+          createPhotos: [],
+          createTitle: '',
+          createText: '',
+          createDocFile: null,
+          createDocText: '',
+          createFilename: '',
+          createPageSize: 'A4',
+          createOrientation: 'portrait',
+          createFont: 'Helvetica',
+          createFontSize: 12,
+          lastCreatedId: null,
+          shareDocId: null,
+          drawerOpen: false,
+          modal: null, // { type: 'viewer'|'merge'|'split'|'scan'|'compress'|'edit'|'rotate'|'delete'|'lock'|'account'|'language'|'privacy'|'about'|'pro'|'rename'|'confirmDelete'|'unlock'|'emailAuth', ... }
+          viewerDocId: null,
+          viewerPage: 0,
+          viewerTab: 'visual', // visual | native
+          toast: null,
+          blobUrls: {},
+        };
+
+        let toastTimer = null;
+        let activeStream = null;
+
+        function savePrefs() {
+          try {
+            localStorage.setItem(
+              'pdf_maker_prefs',
+              JSON.stringify({
+                user: state.user,
+                theme: state.theme,
+                language: state.language,
+                notifications: state.notifications,
+                signedOut: state.screen === 'auth',
+              })
+            );
+          } catch {}
+        }
+
+        function t(key) {
+          return (I18N[state.language] && I18N[state.language][key]) || I18N.English[key] || key;
+        }
+
+        function formatBytes(bytes) {
+          if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+          if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+          return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function todayLabel() {
+          const d = new Date();
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function showToast(msg) {
+          if (!state.notifications && !msg.toLowerCase().includes('error') && !msg.toLowerCase().includes('saved')) {
+            // Still allow essential confirmations
+          }
+          state.toast = msg;
+          renderToast();
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            state.toast = null;
+            renderToast();
+          }, 2800);
+        }
+
+        function applyTheme() {
+          document.documentElement.classList.toggle('dark', state.theme === 'dark');
+        }
+
+        function stopCamera() {
+          if (activeStream) {
+            activeStream.getTracks().forEach((tr) => tr.stop());
+            activeStream = null;
+          }
+        }
+
+        function navigate(screen, opts = {}) {
+          stopCamera();
+          if (screen !== state.screen) state.prevScreen = state.screen;
+          state.screen = screen;
+          state.drawerOpen = false;
+          if (opts.shareDocId) state.shareDocId = opts.shareDocId;
+          if (opts.createMode) state.createMode = opts.createMode;
+          savePrefs();
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        function getDocById(id) {
+          return state.docs.find((d) => d.id === id) || state.docs[0] || null;
+        }
+
+        function ensureBlobUrl(doc) {
+          if (!doc || !doc.bytes) return '';
+          if (state.blobUrls[doc.id]) URL.revokeObjectURL(state.blobUrls[doc.id]);
+          const blob = new Blob([doc.bytes], { type: 'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          state.blobUrls[doc.id] = url;
+          return url;
+        }
+
+        function downloadDoc(doc) {
+          if (!doc) return;
+          const url = ensureBlobUrl(doc);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = doc.name.endsWith('.pdf') ? doc.name : `${doc.name}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast(`Downloaded ${doc.name}`);
+        }
+
+        async function createAndSaveDoc({ name, pages, pageSize = 'A4', orientation = 'portrait', font = 'Helvetica', fontSize = 12, quality = 0.85, lockPin = null, customBytes = null }) {
+          const cleanName = (name || `Document_${Date.now()}`).trim().replace(/\.pdf$/i, '') + '.pdf';
+          const bytes =
+            customBytes ||
+            (await PDFEngine.buildPDF({
+              title: cleanName.replace(/\.pdf$/i, ''),
+              pages,
+              pageSize,
+              orientation,
+              font,
+              fontSize,
+              quality,
+              lockedHint: !!lockPin,
+            }));
+
+          const doc = {
+            id: 'pdf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            name: cleanName,
+            date: todayLabel(),
+            createdAt: Date.now(),
+            sizeBytes: bytes.length,
+            displaySize: formatBytes(bytes.length),
+            pages,
+            pageSize,
+            orientation,
+            font,
+            fontSize,
+            lockPin: lockPin || null,
+            bytes,
+          };
+
+          state.docs.unshift(doc);
+          await DB.put(doc);
+          state.lastCreatedId = doc.id;
+          return doc;
+        }
+
+        async function updateExistingDoc(doc, newPages, extra = {}) {
+          const updated = {
+            ...doc,
+            ...extra,
+            pages: newPages,
+            date: todayLabel(),
+            createdAt: Date.now(),
+          };
+          const bytes = await PDFEngine.buildPDF({
+            title: updated.name.replace(/\.pdf$/i, ''),
+            pages: updated.pages,
+            pageSize: updated.pageSize || 'A4',
+            orientation: updated.orientation || 'portrait',
+            font: updated.font || 'Helvetica',
+            fontSize: updated.fontSize || 12,
+            quality: extra.quality || 0.85,
+            lockedHint: !!updated.lockPin,
+          });
+          updated.bytes = bytes;
+          updated.sizeBytes = bytes.length;
+          updated.displaySize = formatBytes(bytes.length);
+          const idx = state.docs.findIndex((d) => d.id === doc.id);
+          if (idx >= 0) state.docs[idx] = updated;
+          await DB.put(updated);
+          return updated;
+        }
+
+        async function initData() {
+          applyTheme();
+          let stored = await DB.getAll();
+          if (!stored.length) {
+            for (const s of SAMPLE_DOCS) {
+              const bytes = await PDFEngine.buildPDF({
+                title: s.name.replace(/\.pdf$/i, ''),
+                pages: s.pages,
+              });
+              const doc = {
+                ...s,
+                sizeBytes: bytes.length,
+                bytes,
+              };
+              await DB.put(doc);
+              stored.push(doc);
+            }
+          }
+          state.docs = stored.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          if (!state.shareDocId && state.docs[0]) state.shareDocId = state.docs[0].id;
+          render();
+        }
+
+        // ============================================================
+        // 5. SVG ICONS & ILLUSTRATIONS
+        // ============================================================
+        const Icons = {
+          menu: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`,
+          back: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`,
+          crown: `<svg width="22" height="22" viewBox="0 0 24 24" fill="#FACC15"><path d="M3 18h18v2H3v-2zm0-2l2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>`,
+          search: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
+          more: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`,
+          share: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>`,
+          close: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+          home: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>`,
+          folder: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 012-2h5l2 2h7a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V6z"/></svg>`,
+          wrench: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.4l-5.6 5.6a2 2 0 102.8 2.8l5.6-5.6a4 4 0 005.4-5.4l-2.2 2.2-2.8-2.8 2.2-2.2z"/></svg>`,
+          gear: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.7 7.7 0 000-2l2-1.5-2-3.4-2.3.8a7.4 7.4 0 00-1.7-1L15 3.5h-4l-.4 2.4a7.4 7.4 0 00-1.7 1L6.6 6.1l-2 3.4 2 1.5a7.7 7.7 0 000 2l-2 1.5 2 3.4 2.3-.8a7.4 7.4 0 001.7 1l.4 2.4h4l.4-2.4a7.4 7.4 0 001.7-1l2.3.8 2-3.4-2-1.5zM13 15.5A3.5 3.5 0 1113 8.5a3.5 3.5 0 010 7z"/></svg>`,
+          createDoc: `<svg width="38" height="38" viewBox="0 0 40 40" fill="none"><rect x="7" y="4" width="22" height="30" rx="4" fill="#DC2626"/><path d="M22 4l7 7h-5a2 2 0 01-2-2V4z" fill="#FCA5A5"/><circle cx="29" cy="28" r="8" fill="#B91C1C" stroke="#fff" stroke-width="2"/><path d="M29 24.5v7M25.5 28h7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+          scanDoc: `<svg width="38" height="38" viewBox="0 0 40 40" fill="none"><rect x="6" y="7" width="28" height="26" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.2"/><rect x="4" y="18.5" width="32" height="3" rx="1.5" fill="#2563EB"/><path d="M13 13h14M13 26h14" stroke="#60A5FA" stroke-width="2" stroke-linecap="round"/></svg>`,
+          mergeDoc: `<svg width="38" height="38" viewBox="0 0 40 40" fill="none"><rect x="6" y="6" width="17" height="22" rx="3" fill="#22C55E"/><rect x="17" y="12" width="17" height="22" rx="3" fill="#15803D"/><path d="M21 23h9M25.5 18.5v9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+          splitDoc: `<svg width="38" height="38" viewBox="0 0 40 40" fill="none"><rect x="5" y="9" width="13" height="22" rx="3" fill="#8B5CF6"/><rect x="22" y="9" width="13" height="22" rx="3" fill="#6D28D9"/><path d="M12 20h-4M28 20h4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+          compress: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>`,
+          edit: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+          rotate: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>`,
+          trash: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>`,
+          lock: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>`,
+          scissors: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>`,
+          photos: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" fill="#3B82F6"/><circle cx="8.5" cy="9.5" r="2" fill="#FEF08A"/><path d="M3 17l5-5 4 4 3-3 6 4v3H3v-3z" fill="#16A34A"/></svg>`,
+          textIcon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 6h14M12 6v13M9 19h6" stroke="#2563EB" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+          docFile: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6V3z" fill="#2563EB"/><path d="M14 3v4h4" fill="#93C5FD"/><path d="M9 11h6M9 14h6M9 17h4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+          googleG: `<svg width="20" height="20" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.7-.1-1.2-.2-1.8H12z"/></svg>`,
+          check: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>`,
+          eye: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>`,
+          download: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>`,
+          chevronRight: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>`,
+        };
+
+        // ============================================================
+        // 6. ESCAPING HELPER
+        // ============================================================
+        function esc(str) {
+          return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        // ============================================================
+        // 7. SCREEN RENDERERS
+        // ============================================================
+        function renderAuthScreen() {
+          return `
+            <div class="auth-shell">
+              <svg class="auth-wave-top" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+                <path fill="#D91B1B" d="M0,0 L1440,0 L1440,56 C1160,118 820,10 520,68 C260,118 110,72 0,48 Z"></path>
+              </svg>
+
+              <main class="auth-center">
+                <div class="brand-square">PDF</div>
+                <h1 style="margin:0; font-size:1.85rem; font-weight:800; color:var(--brand); letter-spacing:-0.02em;">PDF Maker</h1>
+                <p style="margin:4px 0 0; font-size:1.1rem; font-weight:700; color:var(--brand);">All in One</p>
+                <p style="margin:10px 0 28px; font-size:0.9375rem; color:var(--text-muted);">Create PDF. Anytime, Anywhere.</p>
+
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  <button class="btn btn-outline btn-full" data-action="google-signin">
+                    ${Icons.googleG}
+                    <span>Sign in with Google</span>
+                  </button>
+
+                  <div style="display:flex; align-items:center; gap:12px; color:var(--text-soft); font-size:0.8125rem;">
+                    <span style="flex:1; height:1px; background:var(--border);"></span>
+                    <span>or</span>
+                    <span style="flex:1; height:1px; background:var(--border);"></span>
+                  </div>
+
+                  <button class="btn btn-outline btn-full" data-action="open-email-signin">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#2563EB"><path d="M4 5h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2zm8 7.5L4.8 7.5 4 8.9l8 5 8-5-.8-1.4L12 12.5z"/></svg>
+                    <span>Continue with Email</span>
+                  </button>
+                </div>
+
+                <p style="margin:22px 0 0; font-size:0.75rem; color:var(--text-muted); line-height:1.5;">
+                  By continuing, you agree to our
+                  <button type="button" data-action="open-privacy" style="color:#2563EB; font-weight:600; text-decoration:underline;">Terms of Service &amp; Privacy Policy</button>.
+                </p>
+              </main>
+
+              <svg class="auth-wave-bottom" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+                <path fill="#D91B1B" d="M0,120 L1440,120 L1440,42 C1120,104 820,12 480,72 C220,114 90,66 0,44 Z"></path>
+              </svg>
+            </div>
+          `;
+        }
+
+        function renderDesktopRail() {
+          const items = [
+            { id: 'home', label: t('home'), icon: Icons.home },
+            { id: 'files', label: t('myPdfs'), icon: Icons.folder },
+            { id: 'tools', label: t('tools'), icon: Icons.wrench },
+            { id: 'settings', label: t('settings'), icon: Icons.gear },
+          ];
+          return `
+            <aside class="desktop-rail" aria-label="Main navigation">
+              <div class="rail-brand">
+                <div class="pdf-badge" style="width:34px; height:40px; font-size:10px;">PDF</div>
+                <span class="rail-brand-title">${esc(t('appTitle'))}</span>
+              </div>
+
+              <button class="btn btn-primary btn-full rail-cta" data-nav="create">
+                <span>+ ${esc(t('createPdf'))}</span>
+              </button>
+
+              <nav class="rail-nav">
+                ${items
+                  .map(
+                    (it) => `
+                  <button class="rail-link ${state.screen === it.id ? 'active' : ''}" data-nav="${it.id}">
+                    <span style="width:20px; height:20px; display:inline-flex;">${it.icon}</span>
+                    <span>${esc(it.label)}</span>
+                  </button>
+                `
+                  )
+                  .join('')}
+              </nav>
+
+              <div class="rail-user">
+                <div style="width:36px; height:36px; border-radius:50%; background:var(--brand-soft); color:var(--brand); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex-shrink:0;">
+                  ${esc((state.user.name || 'R')[0].toUpperCase())}
+                </div>
+                <div style="min-width:0; flex:1;">
+                  <div style="font-size:0.85rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(state.user.name)}</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(state.user.email)}</div>
+                </div>
+              </div>
+            </aside>
+          `;
+        }
+
+        function renderTopBar() {
+          const titleMap = {
+            home: t('appTitle'),
+            create: t('createPdf'),
+            files: t('myPdfs'),
+            tools: t('pdfTools'),
+            share: t('sharePdf'),
+            settings: t('settings'),
+            success: t('appTitle'),
+          };
+          const showBack = ['create', 'tools', 'share', 'settings'].includes(state.screen);
+
+          let leftBtn = '';
+          if (showBack) {
+            leftBtn = `<button class="icon-btn" data-action="go-back" aria-label="Go back">${Icons.back}</button>`;
+          } else {
+            leftBtn = `<button class="icon-btn mobile-only-btn" data-action="toggle-drawer" aria-label="Open menu">${Icons.menu}</button>`;
+          }
+
+          let rightBtns = '';
+          if (state.screen === 'home') {
+            rightBtns = `<button class="icon-btn" data-action="open-pro" aria-label="Pro features">${Icons.crown}</button>`;
+          } else if (state.screen === 'files') {
+            rightBtns = `
+              <button class="icon-btn" data-action="toggle-search" aria-label="Search PDFs">${Icons.search}</button>
+              <button class="icon-btn" data-action="open-files-menu" aria-label="More options">${Icons.more}</button>
+            `;
+          }
+
+          return `
+            <header class="topbar">
+              <div class="topbar-left">
+                ${leftBtn}
+                <h1 class="topbar-title">${esc(titleMap[state.screen] || t('appTitle'))}</h1>
+              </div>
+              <div class="topbar-actions">${rightBtns}</div>
+            </header>
+          `;
+        }
+
+        function renderBottomNav() {
+          const tabs = [
+            { id: 'home', label: t('home'), icon: Icons.home },
+            { id: 'files', label: t('myPdfs'), icon: Icons.folder },
+            { id: 'tools', label: t('tools'), icon: Icons.wrench },
+            { id: 'settings', label: t('settings'), icon: Icons.gear },
+          ];
+          return `
+            <nav class="bottom-nav" aria-label="Bottom tabs">
+              ${tabs
+                .map(
+                  (tb) => `
+                <button class="bottom-tab ${state.screen === tb.id ? 'active' : ''}" data-nav="${tb.id}">
+                  ${tb.icon}
+                  <span>${esc(tb.label)}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </nav>
+          `;
+        }
+
+        function renderHomeScreen() {
+          const recent = state.docs.slice(0, 4);
+          return `
+            <div class="home-desktop-grid">
+              <div>
+                <button class="hero-banner" data-nav="create">
+                  <div>
+                    <h2>${esc(t('heroTitle'))}</h2>
+                    <p>${esc(t('heroSub'))}</p>
+                  </div>
+                  <div style="flex-shrink:0; background:rgba(255,255,255,0.16); padding:10px; border-radius:16px;">
+                    ${Icons.createDoc}
+                  </div>
+                </button>
+
+                <div class="grid-2" style="margin-top:16px;">
+                  <button class="action-card" data-nav="create">
+                    ${Icons.createDoc}
+                    <span class="action-card-label">${esc(t('createPdf'))}</span>
+                  </button>
+                  <button class="action-card" data-tool="scan">
+                    ${Icons.scanDoc}
+                    <span class="action-card-label">${esc(t('scanPdf'))}</span>
+                  </button>
+                  <button class="action-card" data-tool="merge">
+                    ${Icons.mergeDoc}
+                    <span class="action-card-label">${esc(t('mergePdf'))}</span>
+                  </button>
+                  <button class="action-card" data-tool="split">
+                    ${Icons.splitDoc}
+                    <span class="action-card-label">${esc(t('splitPdf'))}</span>
+                  </button>
+                </div>
+
+                <div class="section-heading">
+                  <span>${esc(t('pdfTools'))}</span>
+                  <button style="font-size:0.8125rem; font-weight:700; color:var(--brand);" data-nav="tools">See all</button>
+                </div>
+
+                <div class="grid-4">
+                  <button class="quick-tool-card" data-tool="compress">
+                    ${Icons.compress}
+                    <span>Compress</span>
+                  </button>
+                  <button class="quick-tool-card" data-tool="edit">
+                    ${Icons.edit}
+                    <span>Edit</span>
+                  </button>
+                  <button class="quick-tool-card" data-tool="rotate">
+                    ${Icons.rotate}
+                    <span>Rotate</span>
+                  </button>
+                  <button class="quick-tool-card" data-tool="delete">
+                    ${Icons.trash}
+                    <span>Delete</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="section-heading" style="margin-top:0;">
+                  <span>Recent PDFs</span>
+                  <button style="font-size:0.8125rem; font-weight:700; color:var(--brand);" data-nav="files">Open My PDFs</button>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  ${recent.length ? recent.map((d) => renderPdfRow(d)).join('') : `<div class="card" style="padding:20px; text-align:center; color:var(--text-muted);">No PDFs yet. Create your first PDF above.</div>`}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderCreateScreen() {
+          const m = state.createMode;
+          return `
+            <div style="max-width:680px; margin:0 auto; display:flex; flex-direction:column; gap:14px;">
+              <button class="source-option ${m === 'photos' ? 'selected' : ''}" data-create-mode="photos">
+                <div class="source-icon-box" style="background:#EFF6FF;">${Icons.photos}</div>
+                <div style="flex:1;">
+                  <h2 class="source-title">From Photos</h2>
+                  <p class="source-desc">Select images from gallery (JPG, PNG, WebP)</p>
+                </div>
+              </button>
+
+              <button class="source-option ${m === 'text' ? 'selected' : ''}" data-create-mode="text">
+                <div class="source-icon-box" style="background:#EFF6FF;">${Icons.textIcon}</div>
+                <div style="flex:1;">
+                  <h2 class="source-title">From Text</h2>
+                  <p class="source-desc">Convert text to PDF with custom typography</p>
+                </div>
+              </button>
+
+              <button class="source-option ${m === 'documents' ? 'selected' : ''}" data-create-mode="documents">
+                <div class="source-icon-box" style="background:#EFF6FF;">${Icons.docFile}</div>
+                <div style="flex:1;">
+                  <h2 class="source-title">From Documents</h2>
+                  <p class="source-desc">Select files (DOC, TXT, MD, CSV, HTML)</p>
+                </div>
+              </button>
+
+              <div class="card" style="padding:18px; margin-top:4px;">
+                ${
+                  m === 'photos'
+                    ? `
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+                    <div>
+                      <div style="font-weight:700; font-size:0.95rem;">Selected Photos (${state.createPhotos.length})</div>
+                      <div style="font-size:0.8rem; color:var(--text-muted);">Each photo becomes a full PDF page</div>
+                    </div>
+                    <label class="btn btn-outline" style="cursor:pointer;">
+                      <span>+ Choose Photos</span>
+                      <input type="file" id="photo-picker" accept="image/*" multiple class="sr-only" />
+                    </label>
+                  </div>
+                  ${
+                    state.createPhotos.length
+                      ? `<div class="photo-grid">
+                          ${state.createPhotos
+                            .map(
+                              (p, idx) => `
+                            <div class="photo-thumb">
+                              <img src="${p.dataUrl}" alt="${esc(p.name)}" />
+                              <div class="photo-thumb-controls">
+                                <button class="mini-ctrl" data-photo-move="${idx}:-1" aria-label="Move left">◀</button>
+                                <span style="color:#fff; font-size:11px; font-weight:700;">${idx + 1}</span>
+                                <button class="mini-ctrl" data-photo-remove="${idx}" aria-label="Remove">✕</button>
+                              </div>
+                            </div>
+                          `
+                            )
+                            .join('')}
+                        </div>`
+                      : `<label for="photo-picker" style="display:block; border:2px dashed var(--border-strong); border-radius:14px; padding:28px 16px; text-align:center; color:var(--text-muted); cursor:pointer;">
+                          Tap here to pick one or more photos from your device
+                        </label>`
+                  }
+                `
+                    : ''
+                }
+
+                ${
+                  m === 'text'
+                    ? `
+                  <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div>
+                      <label class="field-label" for="text-doc-title">Document Heading (optional)</label>
+                      <input id="text-doc-title" class="input" type="text" placeholder="e.g. Project Proposal" value="${esc(state.createTitle)}" />
+                    </div>
+                    <div>
+                      <label class="field-label" for="text-doc-body">Document Content</label>
+                      <textarea id="text-doc-body" class="textarea" placeholder="Type or paste the text you want to turn into a PDF...">${esc(state.createText)}</textarea>
+                    </div>
+                    <div class="grid-2">
+                      <div>
+                        <label class="field-label" for="text-font">Font Style</label>
+                        <select id="text-font" class="select">
+                          <option value="Helvetica" ${state.createFont === 'Helvetica' ? 'selected' : ''}>Sans Serif (Helvetica)</option>
+                          <option value="Times-Roman" ${state.createFont === 'Times-Roman' ? 'selected' : ''}>Serif (Times)</option>
+                          <option value="Courier" ${state.createFont === 'Courier' ? 'selected' : ''}>Monospace (Courier)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="field-label" for="text-size">Font Size</label>
+                        <select id="text-size" class="select">
+                          ${[10, 12, 14, 16, 18].map((sz) => `<option value="${sz}" ${state.createFontSize == sz ? 'selected' : ''}>${sz} pt</option>`).join('')}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                `
+                    : ''
+                }
+
+                ${
+                  m === 'documents'
+                    ? `
+                  <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                      <div>
+                        <div style="font-weight:700; font-size:0.95rem;">Select a Document File</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">Supports TXT, MD, CSV, JSON, HTML, DOC</div>
+                      </div>
+                      <label class="btn btn-outline" style="cursor:pointer;">
+                        <span>Choose File</span>
+                        <input type="file" id="doc-picker" accept=".txt,.md,.csv,.json,.html,.xml,.log,.doc,.rtf" class="sr-only" />
+                      </label>
+                    </div>
+                    ${
+                      state.createDocFile
+                        ? `<div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px;">
+                            <div style="font-weight:700; font-size:0.9rem;">${esc(state.createDocFile)}</div>
+                            <pre style="margin:8px 0 0; font-family:var(--font-mono); font-size:12px; max-height:160px; overflow:auto; white-space:pre-wrap; color:var(--text-muted);">${esc(state.createDocText.slice(0, 1200))}</pre>
+                          </div>`
+                        : `<label for="doc-picker" style="display:block; border:2px dashed var(--border-strong); border-radius:14px; padding:26px 16px; text-align:center; color:var(--text-muted); cursor:pointer;">
+                            Tap to select a TXT, DOC, CSV, or Markdown file
+                          </label>`
+                    }
+                  </div>
+                `
+                    : ''
+                }
+
+                <div class="grid-2" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+                  <div>
+                    <label class="field-label" for="create-filename">PDF Filename</label>
+                    <input id="create-filename" class="input" type="text" placeholder="e.g. My Document" value="${esc(state.createFilename)}" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="create-pagesize">Page Size &amp; Orientation</label>
+                    <select id="create-pagesize" class="select">
+                      <option value="A4-portrait" ${state.createPageSize === 'A4' && state.createOrientation === 'portrait' ? 'selected' : ''}>A4 · Portrait</option>
+                      <option value="A4-landscape" ${state.createPageSize === 'A4' && state.createOrientation === 'landscape' ? 'selected' : ''}>A4 · Landscape</option>
+                      <option value="Letter-portrait" ${state.createPageSize === 'Letter' && state.createOrientation === 'portrait' ? 'selected' : ''}>Letter · Portrait</option>
+                      <option value="Letter-landscape" ${state.createPageSize === 'Letter' && state.createOrientation === 'landscape' ? 'selected' : ''}>Letter · Landscape</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary btn-full" id="btn-generate-pdf" data-action="generate-pdf">
+                ${esc(t('createPdf'))}
+              </button>
+            </div>
+          `;
+        }
+
+        function renderPdfRow(doc) {
+          const pagesCount = (doc.pages && doc.pages.length) || 1;
+          return `
+            <div class="pdf-row">
+              <button class="pdf-row-main" data-view-doc="${esc(doc.id)}">
+                <div class="pdf-badge">PDF</div>
+                <div style="min-width:0; flex:1;">
+                  <p class="pdf-name">${esc(doc.name)} ${doc.lockPin ? '· Locked' : ''}</p>
+                  <p class="pdf-meta tabular">
+                    <span>${esc(doc.displaySize || formatBytes(doc.sizeBytes))}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>${esc(doc.date)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>${pagesCount} ${pagesCount === 1 ? 'page' : 'pages'}</span>
+                  </p>
+                </div>
+              </button>
+              <button class="icon-btn icon-btn-surface" data-share-doc="${esc(doc.id)}" aria-label="Share ${esc(doc.name)}">
+                ${Icons.share}
+              </button>
+              <button class="icon-btn icon-btn-surface" data-doc-menu="${esc(doc.id)}" aria-label="More actions for ${esc(doc.name)}">
+                ${Icons.more}
+              </button>
+            </div>
+          `;
+        }
+
+        function renderFilesScreen() {
+          let list = [...state.docs];
+          if (state.searchQuery.trim()) {
+            const q = state.searchQuery.trim().toLowerCase();
+            list = list.filter((d) => d.name.toLowerCase().includes(q));
+          }
+          if (state.sortBy === 'name') {
+            list.sort((a, b) => a.name.localeCompare(b.name));
+          } else if (state.sortBy === 'size') {
+            list.sort((a, b) => (b.sizeBytes || 0) - (a.sizeBytes || 0));
+          } else {
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          }
+
+          return `
+            <div>
+              ${
+                state.searchOpen
+                  ? `<div style="margin-bottom:14px; display:flex; gap:8px;">
+                      <input id="files-search-input" class="input" type="search" placeholder="Search PDFs by filename..." value="${esc(state.searchQuery)}" />
+                      <button class="btn btn-outline" data-action="clear-search">Clear</button>
+                    </div>`
+                  : ''
+              }
+
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; gap:10px; flex-wrap:wrap;">
+                <span class="tabular" style="font-size:0.875rem; font-weight:600; color:var(--text-muted);">${list.length} PDF ${list.length === 1 ? 'file' : 'files'}</span>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <label class="btn btn-outline" style="min-height:40px; padding:6px 14px; font-size:0.84rem; cursor:pointer;">
+                    <span>+ Import PDF</span>
+                    <input type="file" id="import-pdf-input" accept=".pdf,application/pdf" class="sr-only" />
+                  </label>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                ${
+                  list.length
+                    ? list.map((d) => renderPdfRow(d)).join('')
+                    : `<div class="card" style="padding:36px 20px; text-align:center;">
+                        <div style="font-weight:700; margin-bottom:6px;">No matching PDFs</div>
+                        <div style="font-size:0.875rem; color:var(--text-muted); margin-bottom:16px;">Create a new PDF or import one from your device.</div>
+                        <button class="btn btn-primary" data-nav="create">+ Create PDF</button>
+                      </div>`
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        function renderToolsScreen() {
+          return `
+            <div style="max-width:720px; margin:0 auto;">
+              <div class="grid-2">
+                <button class="tool-tile tile-blue" data-tool="compress">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>
+                  <span class="tool-tile-title">Compress PDF</span>
+                </button>
+                <button class="tool-tile tile-green" data-tool="edit">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  <span class="tool-tile-title">Edit PDF</span>
+                </button>
+                <button class="tool-tile tile-purple" data-tool="rotate">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                  <span class="tool-tile-title">Rotate PDF</span>
+                </button>
+                <button class="tool-tile tile-peach" data-tool="delete">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                  <span class="tool-tile-title">Delete PDF</span>
+                </button>
+              </div>
+
+              <div class="section-heading"><span>More Tools</span></div>
+
+              <div class="grid-2">
+                <button class="tool-tile tile-blue" data-tool="split">
+                  ${Icons.scissors}
+                  <span class="tool-tile-title">Split PDF</span>
+                </button>
+                <button class="tool-tile tile-peach" data-tool="lock">
+                  ${Icons.lock}
+                  <span class="tool-tile-title">Lock PDF</span>
+                </button>
+                <button class="tool-tile tile-green" data-tool="merge">
+                  ${Icons.mergeDoc}
+                  <span class="tool-tile-title">Merge PDF</span>
+                </button>
+                <button class="tool-tile tile-purple" data-tool="scan">
+                  ${Icons.scanDoc}
+                  <span class="tool-tile-title">Scan to PDF</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderShareScreen() {
+          const doc = getDocById(state.shareDocId);
+          if (!doc) {
+            return `<div class="card" style="padding:28px; text-align:center;">No PDF selected to share. <br/><br/><button class="btn btn-primary" data-nav="files">Go to My PDFs</button></div>`;
+          }
+          const targets = [
+            {
+              id: 'whatsapp',
+              name: 'WhatsApp',
+              svg: `<svg width="34" height="34" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#22C55E"/><path fill="#fff" d="M22.2 18.9c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-1.7-.8-2.8-1.5-3.9-3.4-.3-.5.3-.5.8-1.5.1-.2 0-.4-.1-.6-.1-.2-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.3 1.4 3.5c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.8-.7 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.2-.6-.4z"/></svg>`,
+            },
+            {
+              id: 'gmail',
+              name: 'Gmail',
+              svg: `<svg width="34" height="34" viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="18" rx="3" fill="#F8FAFC" stroke="#E2E8F0"/><path d="M5 9l11 8 11-8" fill="none" stroke="#EA4335" stroke-width="3" stroke-linecap="round"/><path d="M5 9v14M27 9v14" stroke="#4285F4" stroke-width="3" stroke-linecap="round"/></svg>`,
+            },
+            {
+              id: 'drive',
+              name: 'Drive',
+              svg: `<svg width="34" height="34" viewBox="0 0 32 32"><path d="M16 5l9 15h-6L10 5h6z" fill="#FACC15"/><path d="M10 5L3 17l3 5 7-12-3-5z" fill="#22C55E"/><path d="M7 22h18l3-5H10l-3 5z" fill="#3B82F6"/></svg>`,
+            },
+            {
+              id: 'bluetooth',
+              name: 'Bluetooth',
+              svg: `<svg width="34" height="34" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#2563EB"/><path d="M12 11l8 10-4 4V7l4 4-8 10" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+            },
+            {
+              id: 'nearby',
+              name: 'Nearby Share',
+              svg: `<svg width="34" height="34" viewBox="0 0 32 32"><path d="M6 16c4-6 6-6 10 0s6 6 10 0" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/><path d="M10 11l-4 5 4 5M22 11l4 5-4 5" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+            },
+            {
+              id: 'more',
+              name: 'More',
+              svg: `<svg width="34" height="34" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#E5E7EB"/><circle cx="10" cy="16" r="2" fill="#374151"/><circle cx="16" cy="16" r="2" fill="#374151"/><circle cx="22" cy="16" r="2" fill="#374151"/></svg>`,
+            },
+          ];
+
+          return `
+            <div style="max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:18px;">
+              <div class="card" style="padding:14px 16px; display:flex; align-items:center; gap:14px;">
+                <div class="pdf-badge">PDF</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-weight:700; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(doc.name)}</div>
+                  <div class="tabular" style="font-size:0.8125rem; color:var(--text-muted);">${esc(doc.displaySize || formatBytes(doc.sizeBytes))}</div>
+                </div>
+                <select id="share-file-select" class="select" style="width:auto; max-width:140px; padding:7px 10px; font-size:0.8rem;" aria-label="Change file to share">
+                  ${state.docs.map((d) => `<option value="${esc(d.id)}" ${d.id === doc.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <div style="font-weight:700; font-size:0.95rem; margin-bottom:12px;">Share via</div>
+                <div class="share-grid">
+                  ${targets
+                    .map(
+                      (tg) => `
+                    <button class="share-target" data-share-channel="${tg.id}">
+                      ${tg.svg}
+                      <span>${tg.name}</span>
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <button class="btn btn-primary btn-full" data-share-channel="native">
+                ${esc(t('share'))}
+              </button>
+            </div>
+          `;
+        }
+
+        function renderSettingsScreen() {
+          return `
+            <div style="max-width:600px; margin:0 auto; display:flex; flex-direction:column; gap:18px;">
+              <div class="card" style="padding:18px; display:flex; align-items:center; gap:16px;">
+                <div style="width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,#0f172a,#334155); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:800; flex-shrink:0;">
+                  ${esc((state.user.name || 'R')[0].toUpperCase())}
+                </div>
+                <div style="min-width:0; flex:1;">
+                  <div style="font-size:1.15rem; font-weight:800;">${esc(state.user.name)}</div>
+                  <div style="font-size:0.875rem; color:#2563EB; word-break:break-all;">${esc(state.user.email)}</div>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <button class="settings-row" data-action="open-account">
+                  <span class="settings-row-left">
+                    <span style="color:#1D4ED8;">👤</span>
+                    <span>Account Details</span>
+                  </span>
+                  <span class="settings-row-right">${Icons.chevronRight}</span>
+                </button>
+
+                <button class="settings-row" data-action="open-language">
+                  <span class="settings-row-left">
+                    <span style="color:#1D4ED8;">🌐</span>
+                    <span>Language</span>
+                  </span>
+                  <span class="settings-row-right">
+                    <span>${esc(state.language)}</span>
+                    ${Icons.chevronRight}
+                  </span>
+                </button>
+
+                <button class="settings-row" data-action="toggle-theme">
+                  <span class="settings-row-left">
+                    <span style="color:#1D4ED8;">🌓</span>
+                    <span>Theme</span>
+                  </span>
+                  <span class="settings-row-right">
+                    <span>${state.theme === 'dark' ? 'Dark' : 'Light'}</span>
+                    ${Icons.chevronRight}
+                  </span>
+                </button>
+
+                <button class="settings-row" data-action="toggle-notifications" role="switch" aria-checked="${state.notifications}">
+                  <span class="settings-row-left">
+                    <span style="color:#1D4ED8;">🔔</span>
+                    <span>Notifications</span>
+                  </span>
+                  <span class="switch ${state.notifications ? 'on' : ''}"></span>
+                </button>
+
+                <button class="settings-row" data-action="open-privacy">
+                  <span class="settings-row-left">
+                    <span style="color:#1D4ED8;">🛡️</span>
+                    <span>Privacy &amp; Security</span>
+                  </span>
+                  <span class="settings-row-right">${Icons.chevronRight}</span>
+                </button>
+
+                <button class="settings-row" data-action="open-about">
+                  <span class="settings-row-left">
+                    <span style="color:#64748B;">ℹ️</span>
+                    <span>About App</span>
+                  </span>
+                  <span class="settings-row-right">${Icons.chevronRight}</span>
+                </button>
+
+                <button class="settings-row" data-action="logout" style="color:var(--brand);">
+                  <span class="settings-row-left">
+                    <span>🚪</span>
+                    <span>Logout</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderSuccessScreen() {
+          const doc = getDocById(state.lastCreatedId);
+          return `
+            <div style="max-width:440px; margin:24px auto; text-align:center; padding:12px;">
+              <div class="success-circle">${Icons.check}</div>
+              <h2 style="margin:24px 0 8px; font-size:1.55rem; font-weight:800; line-height:1.2; text-wrap:balance;">${esc(t('successTitle'))}</h2>
+              <p style="margin:0 0 6px; font-size:0.95rem; color:var(--text-muted);">${esc(t('successSub'))}</p>
+              ${doc ? `<p class="tabular" style="margin:0 0 26px; font-size:0.85rem; font-weight:600; color:var(--text);">${esc(doc.name)} · ${esc(doc.displaySize)}</p>` : ''}
+
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <button class="btn btn-primary btn-full" data-view-doc="${esc(doc ? doc.id : '')}">
+                  ${Icons.eye}
+                  <span>${esc(t('viewPdf'))}</span>
+                </button>
+
+                <button class="btn btn-outline-red btn-full" data-share-doc="${esc(doc ? doc.id : '')}">
+                  ${Icons.share}
+                  <span>${esc(t('share'))}</span>
+                </button>
+
+                <button class="btn btn-ghost btn-full" data-nav="home">
+                  <span>🏠 ${esc(t('backHome'))}</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderDrawer() {
+          if (!state.drawerOpen) return '';
+          return `
+            <div class="drawer-backdrop" data-action="close-drawer">
+              <div class="drawer-panel" onclick="event.stopPropagation()">
+                <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:14px;">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="pdf-badge" style="width:32px; height:38px; font-size:10px;">PDF</div>
+                    <strong style="font-size:1rem;">PDF Maker</strong>
+                  </div>
+                  <button class="icon-btn icon-btn-surface" data-action="close-drawer" aria-label="Close menu">${Icons.close}</button>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:4px; flex:1;">
+                  <button class="rail-link ${state.screen === 'home' ? 'active' : ''}" data-nav="home">${esc(t('home'))}</button>
+                  <button class="rail-link ${state.screen === 'create' ? 'active' : ''}" data-nav="create">${esc(t('createPdf'))}</button>
+                  <button class="rail-link ${state.screen === 'files' ? 'active' : ''}" data-nav="files">${esc(t('myPdfs'))}</button>
+                  <button class="rail-link ${state.screen === 'tools' ? 'active' : ''}" data-nav="tools">${esc(t('pdfTools'))}</button>
+                  <button class="rail-link ${state.screen === 'settings' ? 'active' : ''}" data-nav="settings">${esc(t('settings'))}</button>
+                </div>
+                <div style="padding-top:12px; border-top:1px solid var(--border); font-size:0.82rem; color:var(--text-muted);">
+                  Signed in as <strong style="color:var(--text);">${esc(state.user.name)}</strong>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // ============================================================
+        // 8. MODAL RENDERERS (VIEWER + ALL PDF TOOLS)
+        // ============================================================
+        function renderModal() {
+          const m = state.modal;
+          if (!m) return '';
+
+          let title = '';
+          let body = '';
+          let footer = '';
+          let wide = false;
+
+          const docOptions = (selectedId) =>
+            state.docs.map((d) => `<option value="${esc(d.id)}" ${d.id === selectedId ? 'selected' : ''}>${esc(d.name)} (${esc(d.displaySize)})</option>`).join('');
+
+          if (m.type === 'viewer') {
+            wide = true;
+            const doc = getDocById(m.docId);
+            if (!doc) return '';
+            const totalPages = (doc.pages && doc.pages.length) || 1;
+            const pIdx = Math.min(Math.max(0, state.viewerPage), totalPages - 1);
+            const page = doc.pages[pIdx] || { type: 'text', text: '' };
+            const rot = page.rotation || 0;
+            const pdfUrl = ensureBlobUrl(doc);
+            title = doc.name;
+            body = `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                <div style="display:flex; gap:6px; background:var(--surface-2); padding:4px; border-radius:10px; border:1px solid var(--border);">
+                  <button class="btn" style="min-height:34px; padding:4px 12px; font-size:0.82rem; border-radius:8px; ${state.viewerTab === 'visual' ? 'background:var(--surface); box-shadow:var(--shadow-sm);' : 'color:var(--text-muted);'}" data-viewer-tab="visual">Page View</button>
+                  <button class="btn" style="min-height:34px; padding:4px 12px; font-size:0.82rem; border-radius:8px; ${state.viewerTab === 'native' ? 'background:var(--surface); box-shadow:var(--shadow-sm);' : 'color:var(--text-muted);'}" data-viewer-tab="native">Native PDF</button>
+                </div>
+                <div class="tabular" style="display:flex; align-items:center; gap:8px; font-size:0.85rem; font-weight:600;">
+                  <button class="btn btn-outline" style="min-height:36px; padding:4px 12px;" data-viewer-page="${pIdx - 1}" ${pIdx === 0 ? 'disabled' : ''}>Prev</button>
+                  <span>Page ${pIdx + 1} / ${totalPages}</span>
+                  <button class="btn btn-outline" style="min-height:36px; padding:4px 12px;" data-viewer-page="${pIdx + 1}" ${pIdx >= totalPages - 1 ? 'disabled' : ''}>Next</button>
+                </div>
+              </div>
+
+              ${
+                state.viewerTab === 'native'
+                  ? `<iframe src="${pdfUrl}" title="${esc(doc.name)}" style="width:100%; height:440px; border:1px solid var(--border); border-radius:12px; background:#fff;"></iframe>`
+                  : `<div class="pdf-paper" style="transform:rotate(${rot}deg); transition:transform 200ms ease;">
+                      ${page.watermark ? `<div class="pdf-watermark">${esc(page.watermark)}</div>` : ''}
+                      ${page.header ? `<div style="font-size:11px; color:#64748b; border-bottom:1px solid #e2e8f0; padding-bottom:6px; margin-bottom:14px;">${esc(page.header)}</div>` : ''}
+                      ${
+                        page.type === 'image' && page.dataUrl
+                          ? `<img src="${page.dataUrl}" alt="Page ${pIdx + 1}" style="max-width:100%; max-height:420px; display:block; margin:0 auto; border-radius:4px;" />`
+                          : `${page.title ? `<h3 style="margin:0 0 12px; font-size:1rem; font-weight:800; color:#0f172a;">${esc(page.title)}</h3>` : ''}
+                             <div style="white-space:pre-wrap; font-size:0.88rem; line-height:1.6; color:#1e293b;">${esc(page.text || '')}</div>`
+                      }
+                    </div>`
+              }
+            `;
+            footer = `
+              <button class="btn btn-outline" data-share-doc="${esc(doc.id)}">${Icons.share}<span>Share</span></button>
+              <button class="btn btn-primary" data-download-doc="${esc(doc.id)}">${Icons.download}<span>Download PDF</span></button>
+            `;
+          } else if (m.type === 'scan') {
+            title = 'Scan to PDF';
+            body = `
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div class="camera-box">
+                  <video id="scan-video" autoplay playsinline muted style="${m.cameraReady ? '' : 'display:none;'}"></video>
+                  ${!m.cameraReady ? `<div style="color:#94a3b8; text-align:center; padding:20px; font-size:0.9rem;">Camera preview inactive. Start camera or upload document photos below.</div>` : ''}
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button class="btn btn-outline" data-action="start-camera" style="flex:1;">📷 Start Camera</button>
+                  ${m.cameraReady ? `<button class="btn btn-primary" data-action="capture-scan" style="flex:1;">Capture Page</button>` : ''}
+                  <label class="btn btn-outline" style="flex:1; cursor:pointer;">
+                    <span>+ Upload Photo</span>
+                    <input type="file" id="scan-upload-input" accept="image/*" multiple class="sr-only" />
+                  </label>
+                </div>
+                <div>
+                  <label class="field-label" for="scan-filter">Scan Filter</label>
+                  <select id="scan-filter" class="select">
+                    <option value="scan" ${m.filter === 'scan' ? 'selected' : ''}>Crisp Document Scan (Grayscale + Contrast)</option>
+                    <option value="bw" ${m.filter === 'bw' ? 'selected' : ''}>High-Contrast Black &amp; White</option>
+                    <option value="color" ${m.filter === 'color' ? 'selected' : ''}>Original Color</option>
+                  </select>
+                </div>
+                ${
+                  m.scans.length
+                    ? `<div class="photo-grid">${m.scans
+                        .map(
+                          (s, idx) => `
+                        <div class="photo-thumb">
+                          <img src="${s}" alt="Scan ${idx + 1}" />
+                          <div class="photo-thumb-controls">
+                            <span style="color:#fff; font-size:11px; font-weight:700; padding-left:4px;">P.${idx + 1}</span>
+                            <button class="mini-ctrl" data-remove-scan="${idx}">✕</button>
+                          </div>
+                        </div>`
+                        )
+                        .join('')}</div>`
+                    : ''
+                }
+                <div>
+                  <label class="field-label" for="scan-filename">Output Filename</label>
+                  <input id="scan-filename" class="input" type="text" value="${esc(m.filename)}" />
+                </div>
+              </div>
+            `;
+            footer = `
+              <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+              <button class="btn btn-primary" data-action="save-scan-pdf" ${m.scans.length ? '' : 'disabled'}>Save Scanned PDF</button>
+            `;
+          } else if (m.type === 'merge') {
+            title = 'Merge PDF';
+            body = `
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <p style="margin:0; font-size:0.875rem; color:var(--text-muted);">Select 2 or more PDFs to combine in order:</p>
+                <div style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow:auto;">
+                  ${state.docs
+                    .map((d) => {
+                      const checked = m.selectedIds.includes(d.id);
+                      const order = m.selectedIds.indexOf(d.id);
+                      return `
+                        <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid ${checked ? 'var(--brand)' : 'var(--border)'}; border-radius:12px; cursor:pointer; background:${checked ? 'var(--brand-tint)' : 'var(--surface)'};">
+                          <input type="checkbox" data-merge-toggle="${esc(d.id)}" ${checked ? 'checked' : ''} style="width:18px; height:18px; accent-color:var(--brand);" />
+                          <span style="flex:1; font-weight:600; font-size:0.9rem;">${esc(d.name)}</span>
+                          <span class="tabular" style="font-size:0.78rem; color:var(--text-muted);">${checked ? `#${order + 1}` : d.displaySize}</span>
+                        </label>
+                      `;
+                    })
+                    .join('')}
+                </div>
+                <div>
+                  <label class="field-label" for="merge-filename">Merged PDF Filename</label>
+                  <input id="merge-filename" class="input" type="text" value="${esc(m.filename)}" />
+                </div>
+              </div>
+            `;
+            footer = `
+              <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+              <button class="btn btn-primary" data-action="run-merge" ${m.selectedIds.length >= 2 ? '' : 'disabled'}>Merge (${m.selectedIds.length}) PDFs</button>
+            `;
+          } else if (m.type === 'split') {
+            title = 'Split PDF';
+            const doc = getDocById(m.docId);
+            const total = (doc && doc.pages.length) || 1;
+            body = `
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div>
+                  <label class="field-label" for="tool-doc-select">Select PDF</label>
+                  <select id="tool-doc-select" class="select">${docOptions(doc?.id)}</select>
+                </div>
+                <div class="tabular" style="font-size:0.85rem; color:var(--text-muted);">Total pages in file: <strong>${total}</strong></div>
+                <div>
+                  <label class="field-label" for="split-range">Pages to Extract (e.g. 1 or 1-2)</label>
+                  <input id="split-range" class="input" type="text" value="${esc(m.range)}" placeholder="1-${total}" />
+                </div>
+                <div>
+                  <label class="field-label" for="split-filename">New PDF Name</label>
+                  <input id="split-filename" class="input" type="text" value="${esc(m.filename)}" />
+                </div>
+              </div>
+            `;
+            footer = `
+              <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+              <button class="btn btn-primary" data-action="run-split">Extract Pages</button>
+            `;
+          } else if (m.type === 'compress') {
+            title = 'Compress PDF';
+            const doc = getDocById(m.docId);
+            body = `
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div>
+                  <label class="field-label" for="tool-doc-select">Select PDF to Compress</label>
+                  <select id="tool-doc-select" class="select">${docOptions(doc?.id)}</select>
+                </div>
+                <div>
+                  <label class="field-label" for="compress-level">Compression Level</label>
+                  <select id="compress-level" class="select">
+                    <option value="0.78" ${m.quality == 0.78 ? 'selected' : ''}>Low Compression (Best Quality)</option>
+                    <option value="0.58" ${m.quality == 0.58 ? 'selected' : ''}>Medium Compression (Balanced)</option>
+                    <option value="0.38" ${m.quality == 0.38 ? 'selected' : ''}>High Compression (Smallest Size)</option>
+                  </select>
+                </div>
+                <div style="font-size:0.84rem; color:var(--text-muted);">Original size: <strong class="tabular">${esc(doc?.displaySize || '—')}</strong></div>
+              </div>
+            `;
+            footer = `
+              <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+              <button class="btn btn-primary" data-action="run-compress">Compress &amp; Save</button>
+            `;
+          } else if (m.type === 'edit') {
+            title = 'Edit PDF';
+            const doc = getDocById(m.docId);
+            const firstPage = (doc && doc.pages && doc.pages[0]) || { title: '', text: '' };
+            body = `
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                  <label class="field-label" for="tool-doc-select">Select PDF</label>
+                  <select id="tool-doc-select" class="select">${docOptions(doc?.id)}</select>
+                </div>
+                <div>
+                  <label class="field-label" for="edit-header">Header Text (all pages)</label>
+                  <input id="edit-header" class="input" type="text" placeholder="e.g. Confidential Draft" value="${esc(m.header ?? (firstPage.header || ''))}" />
+                </div>
+                <div>
+                  <label class="field-label" for="edit-watermark">Watermark Stamp (optional)</label>
+                  <input id="edit-watermark" class="input" type="text" placeholder="e.g. APPROVED" value="${esc(m.watermark ?? (firstPage.watermark || ''))}" />
+                </div>
+                <div>
+                  <label class="field-label" for="edit-page1-text">Page 1 Content</label>
+                  <textarea id="edit-page1-text" class="textarea" style="min-height:110px;">${esc(m.text ?? (firstPage.text || ''))}</textarea>
+                </div>
+              </div>
+            `;
+            footer = `
+              <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+              <button class="btn btn-primary" data-action="run-edit">Save Changes</button>
+            `;
+          } else if (m.type === 'rotate') {
+            title = 'Rotate PDF';
+            const doc = getDocById(m.docId);
+            body = `
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div>
+                  <label class="field-label" for="tool-doc-select">Select PDF</label>
+                  <select id="tool-doc-select" class="select">${docOptions(doc?.id)}</select>
+                </div>
+                <div>
+                  <label class="field-label">Rotation Angle</label>
+                  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+                    ${[90, 180, 270]
+                      .map(
+                        (deg) => `
+                      <button class="btn ${m.angle === deg ? 'btn-primary' : 'btn-outline'}" data-rotate-angle="${deg}">${deg}°</button>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+            footer = `
+              <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+              <button class="btn btn-primary" data-action="run-rotate">Apply Rotation</button>
+            `;
+          } else if (m.type === 'delete') {
+            title = 'Delete PDF / Pages';
+            const doc = getDocById(m.docId);
+            const pages = (doc && doc.pages) || [];
+            body = `
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div>
+                  <label class="field-label" for="tool-doc-select">Select PDF</label>
+                  <select id="tool-doc-select" class="select">${docOptions(doc?.id)}</select>
+                </div>
+                <div style="font-size:0.85rem; color:var(--text-muted);">Choose specific pages to remove, or delete the entire PDF file:</div>
+                <div style="display:flex; flex-direction:column; gap:6px; max-height:180px; overflow:auto;">
+                  ${pages
+                    .map(
+                      (p, idx) => `
+                    <label style="display:flex; align-items:center; gap:10px; padding:8px 12px; border:1px solid var(--border); border-radius:10px;">
+                      <input type="checkbox" class="del-page-cb" value="${idx}" style="width:18px; height:18px; accent-color:var(--brand);" />
+                      <span style="font-size:0.88rem; font-weight:600;">Page ${idx + 1} ${p.title ? `— ${esc(p.title)}` : ''}</span>
+                    </label>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            `;
+            footer = `
+              <button class="btn btn-outline-red" data-action="run-delete-file">Delete Entire File</button>
+              <button class="btn btn-primary" data-action="run-delete-pages">Remove Checked Pages</button>
+            `;
+          } else if (m.type === 'lock') {
+            title = 'Lock PDF';
+            const doc = getDocById(m.docId);
+            body = `
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div>
+                  <label class="field-label" for="tool-doc-select">Select PDF</label>
+                  <select id="tool-doc-select" class="select">${docOptions(doc?.id)}</select>
+                </div>
+                <div>
+                  <label class="field-label" for="lock-pin">Set Password / PIN (min 4 characters)</label>
+                  <input id="lock-pin" class="input" type="password" placeholder="Enter PIN or password" />
+                </div>
+              </div>
+            `;
+            footer = `
+              <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+              <button class="btn btn-primary" data-action="run-lock">Lock PDF</button>
+            `;
+          } else if (m.type === 'unlock') {
+            title = 'Locked PDF';
+            body = `
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <p style="margin:0; font-size:0.9rem; color:var(--text-muted);">Enter the password/PIN to open <strong>${esc(m.docName)}</strong>.</p>
+                <input id="unlock-pin-input" class="input" type="password" placeholder="Enter password/PIN" />
+              </div>
+            `;
+            footer = `
+              <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+              <button class="btn btn-primary" data-action="verify-unlock">Unlock &amp; View</button>
+            `;
+          } else if (m.type === 'rename') {
+            title = 'Rename PDF';
+            body = `
+              <div>
+                <label class="field-label" for="rename-input">New Filename</label>
+                <input id="rename-input" class="input" type="text" value="${esc(m.currentName.replace(/\.pdf$/i, ''))}" />
+              </div>
+            `;
+            footer = `
+              <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+              <button class="btn btn-primary" data-action="confirm-rename">Save Name</button>
+            `;
+          } else if (m.type === 'docMenu') {
+            const doc = getDocById(m.docId);
+            title = doc ? doc.name : 'File Options';
+            body = `
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <button class="btn btn-outline btn-full" style="justify-content:flex-start;" data-view-doc="${esc(doc.id)}">👁️ View PDF</button>
+                <button class="btn btn-outline btn-full" style="justify-content:flex-start;" data-download-doc="${esc(doc.id)}">⬇️ Download PDF</button>
+                <button class="btn btn-outline btn-full" style="justify-content:flex-start;" data-tool-for="${esc(doc.id)}:edit">✏️ Edit / Watermark</button>
+                <button class="btn btn-outline btn-full" style="justify-content:flex-start;" data-action="open-rename" data-doc-id="${esc(doc.id)}">📝 Rename</button>
+                <button class="btn btn-outline btn-full" style="justify-content:flex-start;" data-share-doc="${esc(doc.id)}">📤 Share</button>
+                <button class="btn btn-outline-red btn-full" style="justify-content:flex-start;" data-action="delete-single-doc" data-doc-id="${esc(doc.id)}">🗑️ Delete PDF</button>
+              </div>
+            `;
+          } else if (m.type === 'filesMenu') {
+            title = 'Sort & Manage';
+            body = `
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <button class="btn btn-outline btn-full" style="justify-content:flex-start;" data-sort="newest">Sort by Newest ${state.sortBy === 'newest' ? '✓' : ''}</button>
+                <button class="btn btn-outline btn-full" style="justify-content:flex-start;" data-sort="name">Sort by Name (A–Z) ${state.sortBy === 'name' ? '✓' : ''}</button>
+                <button class="btn btn-outline btn-full" style="justify-content:flex-start;" data-sort="size">Sort by File Size ${state.sortBy === 'size' ? '✓' : ''}</button>
+              </div>
+            `;
+          } else if (m.type === 'account') {
+            title = 'Account Details';
+            body = `
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                  <label class="field-label" for="acc-name">Full Name</label>
+                  <input id="acc-name" class="input" type="text" value="${esc(state.user.name)}" />
+                </div>
+                <div>
+                  <label class="field-label" for="acc-email">Email Address</label>
+                  <input id="acc-email" class="input" type="email" value="${esc(state.user.email)}" />
+                </div>
+              </div>
+            `;
+            footer = `
+              <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+              <button class="btn btn-primary" data-action="save-account">Save Profile</button>
+            `;
+          } else if (m.type === 'emailAuth') {
+            title = 'Continue with Email';
+            body = `
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                  <label class="field-label" for="auth-name">Your Name</label>
+                  <input id="auth-name" class="input" type="text" placeholder="Rupesh Kumar" value="${esc(state.user.name)}" />
+                </div>
+                <div>
+                  <label class="field-label" for="auth-email">Email Address</label>
+                  <input id="auth-email" class="input" type="email" placeholder="rupesh@gmail.com" value="${esc(state.user.email)}" />
+                </div>
+              </div>
+            `;
+            footer = `
+              <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+              <button class="btn btn-primary" data-action="submit-email-auth">Continue</button>
+            `;
+          } else if (m.type === 'language') {
+            title = 'Select Language';
+            body = `
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${['English', 'Hinglish', 'Hindi']
+                  .map(
+                    (lang) => `
+                  <button class="btn ${state.language === lang ? 'btn-primary' : 'btn-outline'} btn-full" data-set-lang="${lang}">${lang}</button>
+                `
+                  )
+                  .join('')}
+              </div>
+            `;
+          } else if (m.type === 'privacy') {
+            title = 'Privacy & Security';
+            body = `
+              <div style="display:flex; flex-direction:column; gap:14px; font-size:0.9rem; color:var(--text-muted);">
+                <p style="margin:0;">All PDF creation, scanning, merging, splitting, compression, and locking happen <strong>100% locally inside your browser</strong>. Your files never leave your device unless you explicitly share them.</p>
+                <button class="btn btn-outline-red" data-action="reset-library">Clear All Saved PDFs &amp; Reset Samples</button>
+              </div>
+            `;
+            footer = `<button class="btn btn-primary" data-action="close-modal">Done</button>`;
+          } else if (m.type === 'about') {
+            title = 'About PDF Maker – All in One';
+            body = `
+              <div style="font-size:0.92rem; color:var(--text-muted); display:flex; flex-direction:column; gap:10px;">
+                <p style="margin:0;"><strong style="color:var(--text);">PDF Maker – All in One</strong> helps you create, scan, edit, merge, split, compress, rotate, lock, and share PDF documents effortlessly on any phone or desktop browser.</p>
+                <p style="margin:0;">Built with pure HTML, CSS, and a client-side PDF binary generator with offline IndexedDB persistence.</p>
+              </div>
+            `;
+            footer = `<button class="btn btn-primary" data-action="close-modal">Close</button>`;
+          } else if (m.type === 'pro') {
+            title = 'PDF Maker Pro Features';
+            body = `
+              <div style="display:flex; flex-direction:column; gap:10px; font-size:0.92rem;">
+                <p style="margin:0; color:var(--text-muted);">Every core toolkit is unlocked for you right now:</p>
+                <ul style="margin:0; padding-left:20px; display:flex; flex-direction:column; gap:6px;">
+                  <li>Unlimited Photo, Text &amp; Document to PDF conversion</li>
+                  <li>Live Camera Document Scanner with B&amp;W enhancement</li>
+                  <li>Multi-file PDF Merge, Page Split, Rotate &amp; Compress</li>
+                  <li>PIN Lock protection &amp; Native Web Share</li>
+                </ul>
+              </div>
+            `;
+            footer = `<button class="btn btn-primary" data-action="close-modal">Awesome</button>`;
+          }
+
+          return `
+            <div class="modal-backdrop" data-action="close-modal">
+              <div class="modal-panel ${wide ? 'modal-wide' : ''}" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+                <div class="modal-header">
+                  <h2 class="modal-title">${esc(title)}</h2>
+                  <button class="icon-btn icon-btn-surface" data-action="close-modal" aria-label="Close modal">${Icons.close}</button>
+                </div>
+                <div class="modal-body">${body}</div>
+                ${footer ? `<div class="modal-footer">${footer}</div>` : ''}
+              </div>
+            </div>
+          `;
+        }
+
+        function renderToast() {
+          const existing = document.getElementById('toast-container');
+          if (!existing) return;
+          existing.innerHTML = state.toast
+            ? `<div class="toast-wrap"><div class="toast" role="status">${esc(state.toast)}</div></div>`
+            : '';
+        }
+
+        // ============================================================
+        // 9. MAIN RENDER
+        // ============================================================
+        function render() {
+          const root = document.getElementById('app');
+          if (state.screen === 'auth') {
+            root.innerHTML = `${renderAuthScreen()}${renderModal()}<div id="toast-container"></div>`;
+            renderToast();
+            bindDynamicInputs();
+            return;
+          }
+
+          let mainHtml = '';
+          if (state.screen === 'home') mainHtml = renderHomeScreen();
+          else if (state.screen === 'create') mainHtml = renderCreateScreen();
+          else if (state.screen === 'files') mainHtml = renderFilesScreen();
+          else if (state.screen === 'tools') mainHtml = renderToolsScreen();
+          else if (state.screen === 'share') mainHtml = renderShareScreen();
+          else if (state.screen === 'settings') mainHtml = renderSettingsScreen();
+          else if (state.screen === 'success') mainHtml = renderSuccessScreen();
+
+          root.innerHTML = `
+            <div class="app-shell">
+              ${renderDesktopRail()}
+              <div class="main-viewport">
+                ${renderTopBar()}
+                <main class="content-area">${mainHtml}</main>
+                ${renderBottomNav()}
+              </div>
+            </div>
+            ${renderDrawer()}
+            ${renderModal()}
+            <div id="toast-container"></div>
+          `;
+          renderToast();
+          bindDynamicInputs();
+        }
+
+        function openToolModal(tool, docId) {
+          const firstDoc = docId ? getDocById(docId) : state.docs[0];
+          if (tool === 'scan') {
+            state.modal = { type: 'scan', scans: [], filter: 'scan', filename: 'Scanned Document', cameraReady: false };
+          } else if (tool === 'merge') {
+            const ids = state.docs.slice(0, 2).map((d) => d.id);
+            state.modal = { type: 'merge', selectedIds: ids, filename: 'Merged Document' };
+          } else if (tool === 'split') {
+            if (!firstDoc) return showToast('Create or import a PDF first.');
+            state.modal = { type: 'split', docId: firstDoc.id, range: '1', filename: firstDoc.name.replace(/\.pdf$/i, '') + ' (Split)' };
+          } else if (tool === 'compress') {
+            if (!firstDoc) return showToast('Create or import a PDF first.');
+            state.modal = { type: 'compress', docId: firstDoc.id, quality: 0.58 };
+          } else if (tool === 'edit') {
+            if (!firstDoc) return showToast('Create or import a PDF first.');
+            state.modal = { type: 'edit', docId: firstDoc.id };
+          } else if (tool === 'rotate') {
+            if (!firstDoc) return showToast('Create or import a PDF first.');
+            state.modal = { type: 'rotate', docId: firstDoc.id, angle: 90 };
+          } else if (tool === 'delete') {
+            if (!firstDoc) return showToast('No PDFs to delete.');
+            state.modal = { type: 'delete', docId: firstDoc.id };
+          } else if (tool === 'lock') {
+            if (!firstDoc) return showToast('Create or import a PDF first.');
+            state.modal = { type: 'lock', docId: firstDoc.id };
+          }
+          render();
+        }
+
+        function openViewer(docId) {
+          const doc = getDocById(docId);
+          if (!doc) return;
+          if (doc.lockPin) {
+            state.modal = { type: 'unlock', docId: doc.id, docName: doc.name };
+            render();
+            return;
+          }
+          state.viewerDocId = doc.id;
+          state.viewerPage = 0;
+          state.viewerTab = 'visual';
+          state.modal = { type: 'viewer', docId: doc.id };
+          render();
+        }
+
+        // ============================================================
+        // 10. EVENT HANDLING
+        // ============================================================
+        function bindDynamicInputs() {
+          const photoPicker = document.getElementById('photo-picker');
+          if (photoPicker) {
+            photoPicker.onchange = (e) => {
+              const files = Array.from(e.target.files || []);
+              if (!files.length) return;
+              Promise.all(
+                files.map(
+                  (f) =>
+                    new Promise((res) => {
+                      const r = new FileReader();
+                      r.onload = () => res({ name: f.name, dataUrl: r.result });
+                      r.readAsDataURL(f);
+                    })
+                )
+              ).then((items) => {
+                state.createPhotos.push(...items);
+                if (!state.createFilename) state.createFilename = 'Photo Album';
+                render();
+              });
+            };
+          }
+
+          const docPicker = document.getElementById('doc-picker');
+          if (docPicker) {
+            docPicker.onchange = (e) => {
+              const file = e.target.files && e.target.files[0];
+              if (!file) return;
+              const r = new FileReader();
+              r.onload = () => {
+                state.createDocFile = file.name;
+                state.createDocText = String(r.result || '').replace(/<[^>]+>/g, ' ').trim();
+                if (!state.createFilename) state.createFilename = file.name.replace(/\.[^.]+$/, '');
+                render();
+              };
+              r.readAsText(file);
+            };
+          }
+
+          const importPdf = document.getElementById('import-pdf-input');
+          if (importPdf) {
+            importPdf.onchange = async (e) => {
+              const file = e.target.files && e.target.files[0];
+              if (!file) return;
+              const buf = await file.arrayBuffer();
+              const bytes = new Uint8Array(buf);
+              const pages = PDFEngine.inspectExternalPdf(bytes, file.name);
+              const saved = await createAndSaveDoc({
+                name: file.name,
+                pages,
+                customBytes: bytes,
+              });
+              showToast(`Imported ${saved.name}`);
+              render();
+            };
+          }
+
+          const scanUpload = document.getElementById('scan-upload-input');
+          if (scanUpload) {
+            scanUpload.onchange = async (e) => {
+              const files = Array.from(e.target.files || []);
+              const filter = state.modal?.filter || 'scan';
+              for (const f of files) {
+                const rawUrl = await new Promise((res) => {
+                  const r = new FileReader();
+                  r.onload = () => res(r.result);
+                  r.readAsDataURL(f);
+                });
+                const processed = filter === 'color' ? rawUrl : await PDFEngine.applyScannerFilter(rawUrl, filter);
+                state.modal.scans.push(processed);
+              }
+              render();
+            };
+          }
+
+          const scanFilter = document.getElementById('scan-filter');
+          if (scanFilter) {
+            scanFilter.onchange = (e) => {
+              if (state.modal) state.modal.filter = e.target.value;
+            };
+          }
+
+          const textTitle = document.getElementById('text-doc-title');
+          if (textTitle) textTitle.oninput = (e) => (state.createTitle = e.target.value);
+
+          const textBody = document.getElementById('text-doc-body');
+          if (textBody) textBody.oninput = (e) => (state.createText = e.target.value);
+
+          const textFont = document.getElementById('text-font');
+          if (textFont) textFont.onchange = (e) => (state.createFont = e.target.value);
+
+          const textSize = document.getElementById('text-size');
+          if (textSize) textSize.onchange = (e) => (state.createFontSize = Number(e.target.value));
+
+          const fnameInput = document.getElementById('create-filename');
+          if (fnameInput) fnameInput.oninput = (e) => (state.createFilename = e.target.value);
+
+          const psizeInput = document.getElementById('create-pagesize');
+          if (psizeInput) {
+            psizeInput.onchange = (e) => {
+              const [sz, ori] = e.target.value.split('-');
+              state.createPageSize = sz;
+              state.createOrientation = ori;
+            };
+          }
+
+          const searchInput = document.getElementById('files-search-input');
+          if (searchInput) {
+            searchInput.oninput = (e) => {
+              state.searchQuery = e.target.value;
+              render();
+              const el = document.getElementById('files-search-input');
+              if (el) {
+                el.focus();
+                el.setSelectionRange(el.value.length, el.value.length);
+              }
+            };
+          }
+
+          const shareSel = document.getElementById('share-file-select');
+          if (shareSel) {
+            shareSel.onchange = (e) => {
+              state.shareDocId = e.target.value;
+              render();
+            };
+          }
+
+          const toolDocSel = document.getElementById('tool-doc-select');
+          if (toolDocSel && state.modal) {
+            toolDocSel.onchange = (e) => {
+              state.modal.docId = e.target.value;
+              if (state.modal.type === 'edit') {
+                delete state.modal.header;
+                delete state.modal.watermark;
+                delete state.modal.text;
+              }
+              render();
+            };
+          }
+
+          const compressSel = document.getElementById('compress-level');
+          if (compressSel && state.modal) {
+            compressSel.onchange = (e) => (state.modal.quality = parseFloat(e.target.value));
+          }
+        }
+
+        document.addEventListener('change', (e) => {
+          const mergeCb = e.target.closest('[data-merge-toggle]');
+          if (mergeCb && state.modal?.type === 'merge') {
+            const id = mergeCb.dataset.mergeToggle;
+            if (mergeCb.checked) {
+              if (!state.modal.selectedIds.includes(id)) state.modal.selectedIds.push(id);
+            } else {
+              state.modal.selectedIds = state.modal.selectedIds.filter((x) => x !== id);
+            }
+            render();
+          }
+        });
+
+        document.addEventListener('click', async (e) => {
+          const navBtn = e.target.closest('[data-nav]');
+          if (navBtn) {
+            navigate(navBtn.dataset.nav);
+            return;
+          }
+
+          const modeBtn = e.target.closest('[data-create-mode]');
+          if (modeBtn) {
+            state.createMode = modeBtn.dataset.createMode;
+            render();
+            return;
+          }
+
+          const toolBtn = e.target.closest('[data-tool]');
+          if (toolBtn) {
+            openToolModal(toolBtn.dataset.tool);
+            return;
+          }
+
+          const toolForBtn = e.target.closest('[data-tool-for]');
+          if (toolForBtn) {
+            const [docId, tool] = toolForBtn.dataset.toolFor.split(':');
+            openToolModal(tool, docId);
+            return;
+          }
+
+          const viewBtn = e.target.closest('[data-view-doc]');
+          if (viewBtn) {
+            openViewer(viewBtn.dataset.viewDoc);
+            return;
+          }
+
+          const shareDocBtn = e.target.closest('[data-share-doc]');
+          if (shareDocBtn) {
+            state.modal = null;
+            navigate('share', { shareDocId: shareDocBtn.dataset.shareDoc });
+            return;
+          }
+
+          const dlBtn = e.target.closest('[data-download-doc]');
+          if (dlBtn) {
+            downloadDoc(getDocById(dlBtn.dataset.downloadDoc));
+            return;
+          }
+
+          const docMenuBtn = e.target.closest('[data-doc-menu]');
+          if (docMenuBtn) {
+            state.modal = { type: 'docMenu', docId: docMenuBtn.dataset.docMenu };
+            render();
+            return;
+          }
+
+          const photoMove = e.target.closest('[data-photo-move]');
+          if (photoMove) {
+            const [idxStr, dirStr] = photoMove.dataset.photoMove.split(':');
+            const idx = Number(idxStr);
+            const next = idx + Number(dirStr);
+            if (next >= 0 && next < state.createPhotos.length) {
+              const tmp = state.createPhotos[idx];
+              state.createPhotos[idx] = state.createPhotos[next];
+              state.createPhotos[next] = tmp;
+              render();
+            }
+            return;
+          }
+
+          const photoRem = e.target.closest('[data-photo-remove]');
+          if (photoRem) {
+            state.createPhotos.splice(Number(photoRem.dataset.photoRemove), 1);
+            render();
+            return;
+          }
+
+          const remScan = e.target.closest('[data-remove-scan]');
+          if (remScan && state.modal?.type === 'scan') {
+            state.modal.scans.splice(Number(remScan.dataset.removeScan), 1);
+            render();
+            return;
+          }
+
+          const viewerTabBtn = e.target.closest('[data-viewer-tab]');
+          if (viewerTabBtn) {
+            state.viewerTab = viewerTabBtn.dataset.viewerTab;
+            render();
+            return;
+          }
+
+          const viewerPageBtn = e.target.closest('[data-viewer-page]');
+          if (viewerPageBtn) {
+            state.viewerPage = Number(viewerPageBtn.dataset.viewerPage);
+            render();
+            return;
+          }
+
+          const rotAngleBtn = e.target.closest('[data-rotate-angle]');
+          if (rotAngleBtn && state.modal?.type === 'rotate') {
+            state.modal.angle = Number(rotAngleBtn.dataset.rotateAngle);
+            render();
+            return;
+          }
+
+          const sortBtn = e.target.closest('[data-sort]');
+          if (sortBtn) {
+            state.sortBy = sortBtn.dataset.sort;
+            state.modal = null;
+            render();
+            return;
+          }
+
+          const langBtn = e.target.closest('[data-set-lang]');
+          if (langBtn) {
+            state.language = langBtn.dataset.setLang;
+            state.modal = null;
+            savePrefs();
+            showToast(`Language set to ${state.language}`);
+            render();
+            return;
+          }
+
+          const shareChannelBtn = e.target.closest('[data-share-channel]');
+          if (shareChannelBtn) {
+            const channel = shareChannelBtn.dataset.shareChannel;
+            const doc = getDocById(state.shareDocId);
+            if (!doc) return;
+            const file = new File([doc.bytes], doc.name, { type: 'application/pdf' });
+            if ((channel === 'native' || channel === 'more' || channel === 'nearby' || channel === 'bluetooth') && navigator.share) {
+              try {
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                  await navigator.share({ title: doc.name, text: `Sharing ${doc.name} via PDF Maker`, files: [file] });
+                  showToast(`Shared ${doc.name}`);
+                  return;
+                }
+              } catch (err) {
+                if (err && err.name === 'AbortError') return;
+              }
+            }
+            downloadDoc(doc);
+            if (channel === 'whatsapp') {
+              const a = document.createElement('a');
+              a.href = `https://wa.me/?text=${encodeURIComponent(`Sharing ${doc.name} (${doc.displaySize}) created with PDF Maker`)}`;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.click();
+              showToast('PDF downloaded — attach in WhatsApp');
+            } else if (channel === 'gmail') {
+              const a = document.createElement('a');
+              a.href = `mailto:?subject=${encodeURIComponent(doc.name)}&body=${encodeURIComponent(`Please find attached ${doc.name}.`)}`;
+              a.click();
+              showToast('PDF downloaded — attach in Gmail');
+            } else {
+              showToast(`${doc.name} ready to share via ${channel}`);
+            }
+            return;
+          }
+
+          const actionEl = e.target.closest('[data-action]');
+          if (!actionEl) return;
+          const action = actionEl.dataset.action;
+
+          if (action === 'go-back') {
+            navigate(state.prevScreen || 'home');
+          } else if (action === 'toggle-drawer') {
+            state.drawerOpen = !state.drawerOpen;
+            render();
+          } else if (action === 'close-drawer') {
+            state.drawerOpen = false;
+            render();
+          } else if (action === 'close-modal') {
+            stopCamera();
+            state.modal = null;
+            render();
+          } else if (action === 'toggle-search') {
+            state.searchOpen = !state.searchOpen;
+            if (!state.searchOpen) state.searchQuery = '';
+            render();
+            if (state.searchOpen) document.getElementById('files-search-input')?.focus();
+          } else if (action === 'clear-search') {
+            state.searchQuery = '';
+            render();
+          } else if (action === 'open-files-menu') {
+            state.modal = { type: 'filesMenu' };
+            render();
+          } else if (action === 'open-pro') {
+            state.modal = { type: 'pro' };
+            render();
+          } else if (action === 'open-account') {
+            state.modal = { type: 'account' };
+            render();
+          } else if (action === 'save-account') {
+            const name = document.getElementById('acc-name')?.value.trim();
+            const email = document.getElementById('acc-email')?.value.trim();
+            if (!name || !email) return showToast('Please enter name and email.');
+            state.user = { name, email };
+            state.modal = null;
+            savePrefs();
+            showToast('Account details updated');
+            render();
+          } else if (action === 'open-language') {
+            state.modal = { type: 'language' };
+            render();
+          } else if (action === 'toggle-theme') {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            savePrefs();
+            showToast(`Theme switched to ${state.theme === 'dark' ? 'Dark' : 'Light'}`);
+            render();
+          } else if (action === 'toggle-notifications') {
+            state.notifications = !state.notifications;
+            savePrefs();
+            showToast(`Notifications ${state.notifications ? 'enabled' : 'muted'}`);
+            render();
+          } else if (action === 'open-privacy') {
+            state.modal = { type: 'privacy' };
+            render();
+          } else if (action === 'open-about') {
+            state.modal = { type: 'about' };
+            render();
+          } else if (action === 'reset-library') {
+            await DB.clearAll();
+            state.docs = [];
+            state.modal = null;
+            await initData();
+            showToast('PDF library reset to sample files');
+          } else if (action === 'logout') {
+            state.screen = 'auth';
+            savePrefs();
+            render();
+          } else if (action === 'google-signin') {
+            state.user = { name: 'Rupesh Kumar', email: 'rupesh@gmail.com' };
+            navigate('home');
+            showToast('Signed in as Rupesh Kumar');
+          } else if (action === 'open-email-signin') {
+            state.modal = { type: 'emailAuth' };
+            render();
+          } else if (action === 'submit-email-auth') {
+            const name = document.getElementById('auth-name')?.value.trim() || 'User';
+            const email = document.getElementById('auth-email')?.value.trim() || 'user@example.com';
+            state.user = { name, email };
+            state.modal = null;
+            navigate('home');
+            showToast(`Welcome, ${name}`);
+          } else if (action === 'generate-pdf') {
+            const btn = document.getElementById('btn-generate-pdf');
+            if (btn) btn.disabled = true;
+            try {
+              let pages = [];
+              let defaultName = 'My Document';
+              if (state.createMode === 'photos') {
+                if (!state.createPhotos.length) {
+                  if (btn) btn.disabled = false;
+                  return showToast('Please select at least one photo.');
+                }
+                pages = state.createPhotos.map((p) => ({ type: 'image', dataUrl: p.dataUrl, rotation: 0 }));
+                defaultName = 'Photo PDF';
+              } else if (state.createMode === 'text') {
+                if (!state.createText.trim() && !state.createTitle.trim()) {
+                  if (btn) btn.disabled = false;
+                  return showToast('Please enter some text.');
+                }
+                pages = PDFEngine.paginateText(state.createTitle.trim(), state.createText.trim());
+                defaultName = state.createTitle.trim() || 'Text Notes';
+              } else if (state.createMode === 'documents') {
+                if (!state.createDocText.trim()) {
+                  if (btn) btn.disabled = false;
+                  return showToast('Please choose a document file.');
+                }
+                pages = PDFEngine.paginateText(state.createDocFile || 'Document', state.createDocText);
+                defaultName = (state.createDocFile || 'Document').replace(/\.[^.]+$/, '');
+              }
+
+              await createAndSaveDoc({
+                name: state.createFilename || defaultName,
+                pages,
+                pageSize: state.createPageSize,
+                orientation: state.createOrientation,
+                font: state.createFont,
+                fontSize: state.createFontSize,
+              });
+              state.createPhotos = [];
+              state.createTitle = '';
+              state.createText = '';
+              state.createDocFile = null;
+              state.createDocText = '';
+              state.createFilename = '';
+              navigate('success');
+            } catch (err) {
+              if (btn) btn.disabled = false;
+              showToast('Could not create PDF: ' + err.message);
+            }
+          } else if (action === 'start-camera') {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+              return showToast('Camera unavailable here — upload a photo instead.');
+            }
+            try {
+              activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+              state.modal.cameraReady = true;
+              render();
+              const video = document.getElementById('scan-video');
+              if (video) video.srcObject = activeStream;
+            } catch {
+              showToast('Camera permission denied — use Upload Photo.');
+            }
+          } else if (action === 'capture-scan') {
+            const video = document.getElementById('scan-video');
+            if (!video || !video.videoWidth) return;
+            const c = document.createElement('canvas');
+            c.width = video.videoWidth;
+            c.height = video.videoHeight;
+            c.getContext('2d').drawImage(video, 0, 0);
+            const rawUrl = c.toDataURL('image/jpeg', 0.9);
+            const filter = state.modal.filter || 'scan';
+            const processed = filter === 'color' ? rawUrl : await PDFEngine.applyScannerFilter(rawUrl, filter);
+            state.modal.scans.push(processed);
+            render();
+            if (activeStream) {
+              const v2 = document.getElementById('scan-video');
+              if (v2) v2.srcObject = activeStream;
+            }
+            showToast(`Captured page ${state.modal.scans.length}`);
+          } else if (action === 'save-scan-pdf') {
+            const fname = document.getElementById('scan-filename')?.value.trim() || 'Scanned Document';
+            const pages = state.modal.scans.map((s) => ({ type: 'image', dataUrl: s, rotation: 0 }));
+            stopCamera();
+            state.modal = null;
+            await createAndSaveDoc({ name: fname, pages });
+            navigate('success');
+          } else if (action === 'run-merge') {
+            const fname = document.getElementById('merge-filename')?.value.trim() || 'Merged Document';
+            const combinedPages = [];
+            for (const id of state.modal.selectedIds) {
+              const d = getDocById(id);
+              if (d && d.pages) combinedPages.push(...d.pages.map((p) => ({ ...p })));
+            }
+            state.modal = null;
+            await createAndSaveDoc({ name: fname, pages: combinedPages });
+            navigate('success');
+          } else if (action === 'run-split') {
+            const doc = getDocById(state.modal.docId);
+            const rangeStr = (document.getElementById('split-range')?.value || '1').trim();
+            const fname = document.getElementById('split-filename')?.value.trim() || 'Split PDF';
+            const total = doc.pages.length;
+            const indices = new Set();
+            for (const part of rangeStr.split(',')) {
+              const m = part.trim().match(/^(\d+)\s*-\s*(\d+)$/);
+              if (m) {
+                const start = Math.max(1, Number(m[1]));
+                const end = Math.min(total, Number(m[2]));
+                for (let k = start; k <= end; k++) indices.add(k - 1);
+              } else if (/^\d+$/.test(part.trim())) {
+                const p = Number(part.trim());
+                if (p >= 1 && p <= total) indices.add(p - 1);
+              }
+            }
+            if (!indices.size) return showToast(`Enter page numbers between 1 and ${total}.`);
+            const extracted = [...indices].sort((a, b) => a - b).map((i) => ({ ...doc.pages[i] }));
+            state.modal = null;
+            await createAndSaveDoc({ name: fname, pages: extracted });
+            navigate('success');
+          } else if (action === 'run-compress') {
+            const doc = getDocById(state.modal.docId);
+            const quality = Number(document.getElementById('compress-level')?.value || 0.58);
+            const updated = await updateExistingDoc(doc, doc.pages, { quality });
+            state.modal = null;
+            state.lastCreatedId = updated.id;
+            showToast(`Compressed ${updated.name} (${updated.displaySize})`);
+            navigate('success');
+          } else if (action === 'run-edit') {
+            const doc = getDocById(state.modal.docId);
+            const header = document.getElementById('edit-header')?.value.trim() || '';
+            const watermark = document.getElementById('edit-watermark')?.value.trim() || '';
+            const text = document.getElementById('edit-page1-text')?.value ?? '';
+            const newPages = doc.pages.map((p, i) => ({
+              ...p,
+              header,
+              watermark,
+              text: i === 0 && p.type === 'text' ? text : p.text,
+            }));
+            const updated = await updateExistingDoc(doc, newPages);
+            state.modal = null;
+            state.lastCreatedId = updated.id;
+            showToast(`Updated ${updated.name}`);
+            navigate('success');
+          } else if (action === 'run-rotate') {
+            const doc = getDocById(state.modal.docId);
+            const angle = state.modal.angle || 90;
+            const newPages = doc.pages.map((p) => ({ ...p, rotation: ((p.rotation || 0) + angle) % 360 }));
+            const updated = await updateExistingDoc(doc, newPages);
+            state.modal = null;
+            state.lastCreatedId = updated.id;
+            showToast(`Rotated ${updated.name} by ${angle}°`);
+            navigate('success');
+          } else if (action === 'run-delete-pages') {
+            const doc = getDocById(state.modal.docId);
+            const checked = Array.from(document.querySelectorAll('.del-page-cb:checked')).map((el) => Number(el.value));
+            if (!checked.length) return showToast('Select at least one page to remove.');
+            if (checked.length >= doc.pages.length) return showToast('Cannot remove all pages — use Delete Entire File instead.');
+            const remaining = doc.pages.filter((_, i) => !checked.includes(i));
+            const updated = await updateExistingDoc(doc, remaining);
+            state.modal = null;
+            showToast(`Removed ${checked.length} page(s) from ${updated.name}`);
+            render();
+          } else if (action === 'run-delete-file') {
+            const doc = getDocById(state.modal.docId);
+            if (!doc) return;
+            state.docs = state.docs.filter((d) => d.id !== doc.id);
+            await DB.remove(doc.id);
+            state.modal = null;
+            showToast(`Deleted ${doc.name}`);
+            render();
+          } else if (action === 'delete-single-doc') {
+            const id = actionEl.dataset.docId;
+            const doc = getDocById(id);
+            if (!doc) return;
+            state.docs = state.docs.filter((d) => d.id !== doc.id);
+            await DB.remove(doc.id);
+            state.modal = null;
+            showToast(`Deleted ${doc.name}`);
+            render();
+          } else if (action === 'run-lock') {
+            const doc = getDocById(state.modal.docId);
+            const pin = document.getElementById('lock-pin')?.value.trim();
+            if (!pin || pin.length < 4) return showToast('Enter a PIN/password of at least 4 characters.');
+            const updated = await updateExistingDoc(doc, doc.pages, { lockPin: pin });
+            state.modal = null;
+            showToast(`${updated.name} is now locked`);
+            render();
+          } else if (action === 'verify-unlock') {
+            const doc = getDocById(state.modal.docId);
+            const entered = document.getElementById('unlock-pin-input')?.value.trim();
+            if (entered !== doc.lockPin) return showToast('Incorrect password/PIN.');
+            state.viewerDocId = doc.id;
+            state.viewerPage = 0;
+            state.viewerTab = 'visual';
+            state.modal = { type: 'viewer', docId: doc.id };
+            render();
+          } else if (action === 'open-rename') {
+            const doc = getDocById(actionEl.dataset.docId);
+            state.modal = { type: 'rename', docId: doc.id, currentName: doc.name };
+            render();
+          } else if (action === 'confirm-rename') {
+            const doc = getDocById(state.modal.docId);
+            const raw = document.getElementById('rename-input')?.value.trim();
+            if (!raw) return showToast('Enter a valid filename.');
+            const newName = raw.replace(/\.pdf$/i, '') + '.pdf';
+            doc.name = newName;
+            await DB.put(doc);
+            state.modal = null;
+            showToast(`Renamed to ${newName}`);
+            render();
+          }
+        });
+
+        initData();
+      })();
+    </script>
+  </body>
+</html>

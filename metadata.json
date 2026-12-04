@@ -1,0 +1,6 @@
+{
+  "name": "PDF Maker – All in One",
+  "description": "Create, scan, edit, merge, split, compress, rotate, lock, and share PDFs right in your browser.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
